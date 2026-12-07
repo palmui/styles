@@ -28,7 +28,8 @@
     "./avatar.css": "./dist/avatar.css",
     "./breadcrumb.css": "./dist/breadcrumb.css",
     "./progress.css": "./dist/progress.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./button-effects.css": "./dist/button-effects.css"
   },
   "sideEffects": [
     "**/*.css"
