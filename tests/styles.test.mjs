@@ -61,7 +61,7 @@ test('native selection styles own the complete checkbox variants and visible mix
   assert.match(css, /data-variant="bounce"/);
   assert.match(css, /\.palm-ui-checkbox__input:indeterminate \+ \.palm-ui-checkbox__mixed/);
   assert.match(css, /:not\(\[data-variant="bounce"\]\)/);
-  assert.match(css, /palm-ui-checkbox__tick-in/);
+  assert.match(css, /palm-ui-checkbox-tick-in/);
   assert.match(css, /\.palm-ui-checkbox__tick, \.palm-ui-checkbox\[data-variant="bounce"\] \.palm-ui-checkbox__mixed \{ stroke: HighlightText;/);
   assert.match(read('licenses/aqua.css-MIT-LICENSE.txt'), /MIT License/);
 });
