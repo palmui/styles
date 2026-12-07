@@ -1,6 +1,6 @@
 # Third-party notices
 
-Standard checkbox stroke styling was adapted in the original Palm UI workspace from Shelamkoff/blog at revision 798e2f18cbdf4b01eb2aafd9225717e07918e59f. Copyright (c) 2026 Componenta, MIT. See [retained notice](licenses/Shelamkoff-blog-MIT-LICENSE.txt). The optional checkbox bounce preset remains outside this package.
+Standard checkbox stroke styling was adapted in the original Palm UI workspace from Shelamkoff/blog at revision 798e2f18cbdf4b01eb2aafd9225717e07918e59f. Copyright (c) 2026 Componenta, MIT. See [retained notice](licenses/Shelamkoff-blog-MIT-LICENSE.txt). The bounce checkbox visual preset follows alphardex’s [aqua.css](https://github.com/alphardex/aqua.css) (MIT, copyright 2020 Nameless God). See [retained notice](licenses/aqua.css-MIT-LICENSE.txt).
 
 ## Button effects
 

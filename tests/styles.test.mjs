@@ -55,3 +55,13 @@ test('button effects are an opt-in module of the shared styles and do not requir
   assert.match(read('src/button.css'), /\.palm-ui-button__loader/);
   assert.match(read('licenses/Colorion-MIT-LICENSE.txt'), /MIT License/);
 });
+
+test('native selection styles own the complete checkbox variants and visible mixed state', () => {
+  const css = read('src/selection.css');
+  assert.match(css, /data-variant="bounce"/);
+  assert.match(css, /\.palm-ui-checkbox__input:indeterminate \+ \.palm-ui-checkbox__mixed/);
+  assert.match(css, /:not\(\[data-variant="bounce"\]\)/);
+  assert.match(css, /palm-ui-checkbox__tick-in/);
+  assert.match(css, /\.palm-ui-checkbox__tick, \.palm-ui-checkbox\[data-variant="bounce"\] \.palm-ui-checkbox__mixed \{ stroke: HighlightText;/);
+  assert.match(read('licenses/aqua.css-MIT-LICENSE.txt'), /MIT License/);
+});

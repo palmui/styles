@@ -73,11 +73,13 @@
     stroke-dashoffset var(--palm-motion-duration-emphasis) var(--palm-motion-easing-standard);
 }
 .palm-ui-checkbox__input:checked + .palm-ui-checkbox__mark:not(.palm-ui-checkbox__tick, .palm-ui-checkbox__mixed) { stroke-dasharray: 16.1 86.12; stroke-dashoffset: 102.22; }
+.palm-ui-checkbox__mixed { opacity: 0; }
+.palm-ui-checkbox__input:indeterminate + .palm-ui-checkbox__mixed { opacity: 1; }
 .palm-ui-checkbox__label { grid-area: 1 / 2; overflow-wrap: anywhere; }
 .palm-ui-checkbox:has(.palm-ui-checkbox__input:disabled) { opacity: .55; cursor: not-allowed; }
 @media (hover: hover) {
   .palm-ui-checkbox:has(.palm-ui-checkbox__input:enabled):hover { color: var(--palm-color-text-primary); }
-  .palm-ui-checkbox:where(:has(.palm-ui-checkbox__input:enabled)):hover .palm-ui-checkbox__input {
+  .palm-ui-checkbox:where(:not([data-variant="bounce"]):has(.palm-ui-checkbox__input:enabled)):hover .palm-ui-checkbox__input {
     background: color-mix(in srgb, var(--palm-color-text-primary) 14%, transparent);
   }
 }
@@ -107,6 +109,45 @@
 @media (prefers-reduced-motion: reduce) { .palm-ui-switch__input, .palm-ui-switch__input::before { transition: none; } }
 @media (forced-colors: active) {
   .palm-ui-switch__input { border: 1px solid CanvasText; forced-color-adjust: auto; }
-  .palm-ui-switch__input:checked { background: Highlight; }
+  .palm-ui-switch__input:checked { background: Highlight; forced-color-adjust: none; border-color: Highlight; }
+  .palm-ui-switch__input::before { background: CanvasText; forced-color-adjust: none; }
+  .palm-ui-switch__input:checked::before { background: HighlightText; }
   .palm-ui-switch__input:focus-visible, .palm-ui-choice input:focus-visible { outline-color: Highlight; }
 }
+
+/* Optional native checkbox visual preset. See third-party notices. */
+.palm-ui-checkbox__box .palm-ui-checkbox__cover { grid-area: 1 / 1; inline-size: var(--palm-ui-checkbox-size); block-size: var(--palm-ui-checkbox-size); }
+
+.palm-ui-checkbox[data-variant="bounce"] {
+  --palm-ui-checkbox-size: calc(var(--palm-space-4) + var(--palm-control-indicator-width));
+  --palm-ui-checkbox-cover-duration: .2s;
+}
+.palm-ui-checkbox[data-variant="bounce"] .palm-ui-checkbox__input {
+  background: var(--palm-color-selection-active-fill); border-color: transparent;
+}
+.palm-ui-checkbox[data-variant="bounce"] .palm-ui-checkbox__input:disabled { background: var(--palm-color-border-control); }
+.palm-ui-checkbox__cover {
+  box-sizing: border-box; border: var(--palm-control-border-width) solid var(--palm-color-border-control);
+  border-radius: var(--palm-radius-xs); background: var(--palm-color-bg-control); pointer-events: none;
+  scale: 1; transition: scale var(--palm-ui-checkbox-cover-duration) var(--palm-motion-easing-standard);
+}
+.palm-ui-checkbox__input:is(:checked, :indeterminate) ~ .palm-ui-checkbox__cover { scale: 0; }
+.palm-ui-checkbox[data-variant="bounce"] .palm-ui-checkbox__mixed { stroke: var(--palm-color-selection-active-mark); }
+.palm-ui-checkbox__tick { stroke: var(--palm-color-selection-active-mark); scale: 0; }
+.palm-ui-checkbox__input:checked + .palm-ui-checkbox__tick { scale: 1; }
+.palm-ui-checkbox__input:checked:enabled + .palm-ui-checkbox__tick {
+  animation: palm-ui-checkbox-tick-in .1s var(--palm-ui-checkbox-cover-duration) linear both;
+}
+@keyframes palm-ui-checkbox-tick-in {
+  from { scale: 0; }
+  to { scale: 1; }
+}
+
+@media (hover: hover) { .palm-ui-checkbox:hover .palm-ui-checkbox__input:enabled ~ .palm-ui-checkbox__cover { border-color: var(--palm-field-hover); } }
+
+@media (prefers-reduced-motion: reduce) { .palm-ui-checkbox :is(.palm-ui-checkbox__mark, .palm-ui-checkbox__cover) { transition: none !important; } .palm-ui-checkbox__input:checked:enabled + .palm-ui-checkbox__tick { animation: none !important; } }
+
+@media (forced-colors: active) {   .palm-ui-checkbox[data-variant="bounce"] .palm-ui-checkbox__input:is(:checked, :indeterminate) { forced-color-adjust: none; background: Highlight; }
+  .palm-ui-checkbox__cover { background: Canvas; border-color: CanvasText; }
+  .palm-ui-checkbox__tick, .palm-ui-checkbox[data-variant="bounce"] .palm-ui-checkbox__mixed { stroke: HighlightText; } }
+
