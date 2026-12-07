@@ -1,0 +1,48 @@
+{
+  "name": "@palmui/styles",
+  "version": "0.1.0",
+  "description": "Framework-independent, token-driven CSS primitives for Palm UI",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/palmui/styles.git"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses"
+  ],
+  "style": "./dist/index.css",
+  "exports": {
+    ".": "./dist/index.css",
+    "./index.css": "./dist/index.css",
+    "./base.css": "./dist/base.css",
+    "./tones.css": "./dist/tones.css",
+    "./link.css": "./dist/link.css",
+    "./button.css": "./dist/button.css",
+    "./field.css": "./dist/field.css",
+    "./selection.css": "./dist/selection.css",
+    "./surface.css": "./dist/surface.css",
+    "./avatar.css": "./dist/avatar.css",
+    "./breadcrumb.css": "./dist/breadcrumb.css",
+    "./progress.css": "./dist/progress.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@palmui/tokens": "^0.1.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepare": "npm run build",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

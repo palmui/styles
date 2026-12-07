@@ -1,0 +1,50 @@
+.palm-ui-card { min-width: 0; background: var(--palm-card-background); border: 1px solid var(--palm-card-border);
+  border-radius: var(--palm-radius-card); padding: var(--palm-space-6); color: var(--palm-color-text-primary); }
+.palm-ui-card__heading { font-family: var(--palm-font-family-sans); font-weight: var(--palm-font-weight-semibold); font-size: var(--palm-font-size-base); letter-spacing: var(--palm-font-tracking-heading); margin: 0 0 var(--palm-space-2); }
+.palm-ui-card__inset { background: var(--palm-card-inset-background); border-radius: var(--palm-radius-md); }
+.palm-ui-card--interactive:hover { background: var(--palm-card-hover-background); }
+.palm-ui-card--tone { background: var(--palm-tone-soft); border-color: var(--palm-tone-soft); }
+.palm-ui-card--tone .palm-ui-card__heading { color: var(--palm-tone-text); }
+.palm-ui-card--tone .palm-ui-card__description { color: var(--palm-tone-body); }
+.palm-ui-card__description { color: var(--palm-color-text-muted); margin: 0; line-height: var(--palm-font-leading-body); font-size: var(--palm-font-size-md); }
+
+.palm-ui-badge { display: inline-flex; align-items: center; gap: var(--palm-space-1); min-height: 23px; padding: 2px 8px;
+  border-radius: var(--palm-radius-sm); background: var(--palm-badge-background); color: var(--palm-badge-foreground);
+  font: var(--palm-font-weight-semibold) var(--palm-font-size-xs)/1.25 var(--palm-font-family-sans); white-space: nowrap; }
+.palm-ui-badge--neutral { background: var(--palm-color-bg-hover); color: var(--palm-color-text-secondary); }
+.palm-ui-badge--info { background: var(--palm-color-feedback-info-soft); color: var(--palm-color-feedback-info); }
+.palm-ui-badge--success { background: var(--palm-color-feedback-success-soft); color: var(--palm-color-feedback-success); }
+.palm-ui-badge--warning { background: var(--palm-color-feedback-warning-soft); color: var(--palm-color-feedback-warning); }
+.palm-ui-badge--danger { background: var(--palm-color-feedback-danger-soft); color: var(--palm-color-feedback-danger); }
+.palm-ui-badge--tone { background: var(--palm-tone-soft); color: var(--palm-tone-text); }
+/* A badge on its own tonal card needs a distinct background to remain a badge. */
+.palm-ui-card--tone .palm-ui-badge--tone { border: 1px solid var(--palm-tone-text); }
+.palm-ui-alert { display: grid; gap: var(--palm-space-1); padding: var(--palm-space-4); border-radius: var(--palm-radius-md);
+  color: var(--palm-color-text-secondary); background: var(--palm-color-bg-surface-raised); font: var(--palm-font-size-md)/1.5 var(--palm-font-family-sans); }
+.palm-ui-alert__title { color: var(--palm-color-text-primary); font-weight: var(--palm-font-weight-semibold); }
+.palm-ui-alert--info { background: var(--palm-color-feedback-info-soft); }
+.palm-ui-alert--info .palm-ui-alert__title { color: var(--palm-color-feedback-info); }
+.palm-ui-alert--success { background: var(--palm-color-feedback-success-soft); }
+.palm-ui-alert--success .palm-ui-alert__title { color: var(--palm-color-feedback-success); }
+.palm-ui-alert--warning { background: var(--palm-color-feedback-warning-soft); }
+.palm-ui-alert--warning .palm-ui-alert__title { color: var(--palm-color-feedback-warning); }
+.palm-ui-alert--danger { background: var(--palm-color-feedback-danger-soft); }
+.palm-ui-alert--danger .palm-ui-alert__title { color: var(--palm-color-feedback-danger); }
+.palm-ui-alert--tone { background: var(--palm-tone-soft); color: var(--palm-tone-body); }
+.palm-ui-alert--tone .palm-ui-alert__title { color: var(--palm-tone-text); }
+
+.palm-ui-divider { height: 0; border: 0; border-top: 1px solid var(--palm-color-border-subtle); margin-block: var(--palm-space-5); }
+.palm-ui-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 23px;
+  padding-inline: 6px; border: 1px solid var(--palm-color-border-default); border-radius: var(--palm-radius-xs);
+  background: var(--palm-color-bg-control); color: var(--palm-color-text-muted);
+  font: var(--palm-font-size-xs)/1.2 var(--palm-font-family-mono); }
+.palm-ui-skeleton { display: block; border-radius: var(--palm-radius-sm); background: var(--palm-color-bg-hover);
+  animation: palm-ui-pulse 1.3s ease-in-out infinite alternate; }
+@keyframes palm-ui-pulse { from { opacity: .48; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .palm-ui-skeleton { animation: none; } }
+@media (forced-colors: active) {
+  .palm-ui-card, .palm-ui-badge { border: 1px solid CanvasText; }
+  .palm-ui-card--tone, .palm-ui-alert--tone { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .palm-ui-card--tone .palm-ui-card__heading, .palm-ui-alert--tone .palm-ui-alert__title { color: CanvasText; }
+  .palm-ui-badge--tone { background: Canvas; color: CanvasText; }
+}

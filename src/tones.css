@@ -1,0 +1,49 @@
+/* Themeable tone utilities shared by buttons, badges, and colored cards. */
+.palm-ui-tone--white {
+  --palm-tone-fill: var(--palm-color-tone-white-fill);
+  --palm-tone-hover: var(--palm-color-tone-white-hover);
+  --palm-tone-on: var(--palm-color-tone-white-on);
+  --palm-tone-soft: var(--palm-color-tone-white-soft);
+  --palm-tone-text: var(--palm-color-tone-white-text);
+  --palm-tone-body: var(--palm-color-tone-white-body);
+}
+.palm-ui-tone--blue {
+  --palm-tone-fill: var(--palm-color-tone-blue-fill);
+  --palm-tone-hover: var(--palm-color-tone-blue-hover);
+  --palm-tone-on: var(--palm-color-tone-blue-on);
+  --palm-tone-soft: var(--palm-color-tone-blue-soft);
+  --palm-tone-text: var(--palm-color-tone-blue-text);
+  --palm-tone-body: var(--palm-color-tone-blue-body);
+}
+.palm-ui-tone--accent {
+  --palm-tone-fill: var(--palm-color-tone-accent-fill);
+  --palm-tone-hover: var(--palm-color-tone-accent-hover);
+  --palm-tone-on: var(--palm-color-tone-accent-on);
+  --palm-tone-soft: var(--palm-color-tone-accent-soft);
+  --palm-tone-text: var(--palm-color-tone-accent-text);
+  --palm-tone-body: var(--palm-color-tone-accent-body);
+}
+.palm-ui-tone--green {
+  --palm-tone-fill: var(--palm-color-tone-green-fill);
+  --palm-tone-hover: var(--palm-color-tone-green-hover);
+  --palm-tone-on: var(--palm-color-tone-green-on);
+  --palm-tone-soft: var(--palm-color-tone-green-soft);
+  --palm-tone-text: var(--palm-color-tone-green-text);
+  --palm-tone-body: var(--palm-color-tone-green-body);
+}
+.palm-ui-tone--yellow {
+  --palm-tone-fill: var(--palm-color-tone-yellow-fill);
+  --palm-tone-hover: var(--palm-color-tone-yellow-hover);
+  --palm-tone-on: var(--palm-color-tone-yellow-on);
+  --palm-tone-soft: var(--palm-color-tone-yellow-soft);
+  --palm-tone-text: var(--palm-color-tone-yellow-text);
+  --palm-tone-body: var(--palm-color-tone-yellow-body);
+}
+.palm-ui-tone--red {
+  --palm-tone-fill: var(--palm-color-tone-red-fill);
+  --palm-tone-hover: var(--palm-color-tone-red-hover);
+  --palm-tone-on: var(--palm-color-tone-red-on);
+  --palm-tone-soft: var(--palm-color-tone-red-soft);
+  --palm-tone-text: var(--palm-color-tone-red-text);
+  --palm-tone-body: var(--palm-color-tone-red-body);
+}

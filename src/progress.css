@@ -1,0 +1,65 @@
+.palm-ui-progress, .palm-ui-spinner { --palm-ui-feedback-ink: currentColor; }
+:is(.palm-ui-progress, .palm-ui-spinner)[data-tone="accent"] { --palm-ui-feedback-ink: var(--palm-color-tone-accent-text); }
+:is(.palm-ui-progress, .palm-ui-spinner)[data-tone="blue"] { --palm-ui-feedback-ink: var(--palm-color-tone-blue-fill); }
+:is(.palm-ui-progress, .palm-ui-spinner)[data-tone="green"] { --palm-ui-feedback-ink: var(--palm-color-tone-green-fill); }
+:is(.palm-ui-progress, .palm-ui-spinner)[data-tone="yellow"] { --palm-ui-feedback-ink: var(--palm-color-tone-yellow-fill); }
+:is(.palm-ui-progress, .palm-ui-spinner)[data-tone="red"] { --palm-ui-feedback-ink: var(--palm-color-tone-red-fill); }
+:is(.palm-ui-progress, .palm-ui-spinner)[data-tone="white"] { --palm-ui-feedback-ink: light-dark(var(--palm-color-tone-white-text), var(--palm-color-tone-white-fill)); }
+
+.palm-ui-progress { --palm-ui-progress-thickness: var(--palm-space-2); display: flex; align-items: center; gap: var(--palm-space-2); min-inline-size: 0; }
+.palm-ui-progress[data-size="sm"] { --palm-ui-progress-thickness: var(--palm-space-1); }
+.palm-ui-progress[data-size="lg"] { --palm-ui-progress-thickness: var(--palm-space-3); }
+.palm-ui-progress__track { display: flex; position: relative; flex: 1; min-inline-size: 0; height: var(--palm-ui-progress-thickness); overflow: hidden; border-radius: var(--palm-radius-full); background: var(--palm-color-bg-row-hover); }
+.palm-ui-progress__fill, .palm-ui-progress__buffer { position: absolute; inset: 0; transform-origin: left; border-radius: inherit; background: var(--palm-ui-feedback-ink); transition: transform var(--palm-motion-duration-normal) var(--palm-motion-easing-standard); }
+.palm-ui-progress__fill { transform: scaleX(var(--palm-ui-progress-value)); }
+.palm-ui-progress__buffer { transform: scaleX(var(--palm-ui-progress-buffer)); opacity: .35; }
+.palm-ui-progress:dir(rtl) :is(.palm-ui-progress__fill, .palm-ui-progress__buffer) { transform-origin: right; }
+.palm-ui-progress[data-indeterminate] .palm-ui-progress__fill { inset-inline-end: 65%; animation: palm-ui-feedback-progress 1.35s ease-in-out infinite; }
+.palm-ui-progress[data-variant="segmented"]:not([data-indeterminate]) .palm-ui-progress__track { gap: var(--palm-space-1); background: transparent; border-radius: 0; }
+.palm-ui-progress__segment { flex: 1; background: var(--palm-color-bg-row-hover); border-radius: var(--palm-radius-full); }
+.palm-ui-progress__segment[data-filled] { background: var(--palm-ui-feedback-ink); }
+.palm-ui-progress__value { color: var(--palm-color-text-secondary); font-size: var(--palm-font-size-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.palm-ui-progress[data-variant="ring"] { position: relative; display: inline-grid; place-items: center; }
+.palm-ui-progress[data-variant="ring"] .palm-ui-progress__value { position: absolute; }
+.palm-ui-progress__ring { display: block; inline-size: var(--palm-space-16); rotate: -90deg; }
+.palm-ui-progress[data-size="sm"] .palm-ui-progress__ring { inline-size: var(--palm-space-12); }
+.palm-ui-progress[data-size="lg"] .palm-ui-progress__ring { inline-size: calc(var(--palm-space-16) + var(--palm-space-4)); }
+.palm-ui-progress__ring circle, .palm-ui-spinner circle { fill: none; stroke-width: 3; }
+.palm-ui-progress__ring-track, .palm-ui-spinner__track { stroke: var(--palm-color-bg-row-hover); }
+.palm-ui-progress__ring-fill, .palm-ui-spinner__arc { stroke: var(--palm-ui-feedback-ink); stroke-linecap: round; }
+.palm-ui-progress__ring-fill { transition: stroke-dasharray var(--palm-motion-duration-normal) var(--palm-motion-easing-standard); }
+.palm-ui-progress[data-indeterminate] .palm-ui-progress__ring { animation: palm-ui-feedback-spin 1s linear infinite; }
+.palm-ui-spinner { --palm-ui-spinner-size: var(--palm-space-6); display: inline-flex; position: relative; align-items: center; justify-content: center; gap: 12%; box-sizing: border-box; inline-size: var(--palm-ui-spinner-size); block-size: var(--palm-ui-spinner-size); vertical-align: middle; }
+.palm-ui-spinner[data-size="sm"] { --palm-ui-spinner-size: var(--palm-space-4); }
+.palm-ui-spinner[data-size="lg"] { --palm-ui-spinner-size: var(--palm-space-10); }
+.palm-ui-spinner svg { display: block; inline-size: 100%; animation: palm-ui-feedback-spin var(--palm-ui-spinner-duration) linear infinite; }
+.palm-ui-spinner__arc { stroke-dasharray: 25 100; }
+.palm-ui-spinner[data-variant="youtube"] .palm-ui-spinner__arc { animation: palm-ui-feedback-spinner-arc calc(var(--palm-ui-spinner-duration) * 1.4) ease-in-out infinite; }
+.palm-ui-spinner__part { display: block; background: var(--palm-ui-feedback-ink); border-radius: var(--palm-radius-full); }
+.palm-ui-spinner:is([data-variant="dots"], [data-variant="bars"]) .palm-ui-spinner__part {
+  inline-size: 22%; aspect-ratio: 1; animation: palm-ui-feedback-dot var(--palm-ui-spinner-duration) ease-in-out infinite;
+  animation-delay: calc(var(--palm-ui-spinner-index) * var(--palm-ui-spinner-duration) * -.18);
+}
+.palm-ui-spinner[data-variant="bars"] .palm-ui-spinner__part { inline-size: 15%; block-size: 72%; animation-name: palm-ui-feedback-bar; }
+.palm-ui-spinner[data-variant="pulse"] .palm-ui-spinner__part { inline-size: 70%; aspect-ratio: 1; animation: palm-ui-feedback-dot var(--palm-ui-spinner-duration) ease-in-out infinite; }
+.palm-ui-spinner[data-variant="orbit"] .palm-ui-spinner__part { inline-size: 78%; aspect-ratio: 1; border: 1px solid var(--palm-color-text-muted); border-radius: 50%; background: transparent; animation: palm-ui-feedback-spin var(--palm-ui-spinner-duration) linear infinite; }
+.palm-ui-spinner[data-variant="orbit"] .palm-ui-spinner__part::after { content: ''; position: absolute; inset-block-start: -10%; inset-inline-start: 38%; inline-size: 25%; aspect-ratio: 1; border-radius: 50%; background: var(--palm-ui-feedback-ink); }
+.palm-ui-spinner[data-variant="spokes"] .palm-ui-spinner__part {
+  position: absolute; inset-block-start: 4%; inline-size: 12%; block-size: 26%; transform-origin: 50% 177%;
+  transform: rotate(calc(var(--palm-ui-spinner-index) * 45deg)); animation: palm-ui-feedback-spoke var(--palm-ui-spinner-duration) linear infinite;
+  animation-delay: calc(var(--palm-ui-spinner-duration) * (var(--palm-ui-spinner-index) / 8 - 1));
+}
+@keyframes palm-ui-feedback-spin { to { transform: rotate(360deg); } }
+@keyframes palm-ui-feedback-spinner-arc { 0%, 100% { stroke-dasharray: 12 100; stroke-dashoffset: 0; } 50% { stroke-dasharray: 75 100; stroke-dashoffset: -20; } }
+@keyframes palm-ui-feedback-dot { 0%, 100% { opacity: .45; transform: scale(.65); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes palm-ui-feedback-bar { 0%, 100% { opacity: .45; transform: scaleY(.45); } 50% { opacity: 1; transform: scaleY(1); } }
+@keyframes palm-ui-feedback-spoke { from { opacity: 1; } to { opacity: .22; } }
+@keyframes palm-ui-feedback-progress { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) {
+  .palm-ui-progress__fill, .palm-ui-progress__buffer, .palm-ui-progress__ring-fill { transition: none; }
+  .palm-ui-progress[data-indeterminate] .palm-ui-progress__fill, .palm-ui-progress[data-indeterminate] .palm-ui-progress__ring, .palm-ui-spinner svg, .palm-ui-spinner__arc, .palm-ui-spinner__part { animation: none; }
+}
+@media (forced-colors: active) {
+  .palm-ui-progress__track, .palm-ui-progress__segment { outline: 1px solid CanvasText; }
+  .palm-ui-progress, .palm-ui-spinner { --palm-ui-feedback-ink: Highlight; }
+}

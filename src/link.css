@@ -1,0 +1,46 @@
+.palm-ui-link {
+  color: var(--palm-color-accent-text);
+  text-decoration-line: underline;
+  text-decoration-thickness: .07em;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+.palm-ui-link:where([data-variant="neutral"]) { color: var(--palm-color-text-primary); }
+.palm-ui-link[data-underline-style="dashed"] { text-decoration-style: dashed; }
+.palm-ui-link:is(:active, :focus-visible) { text-decoration-thickness: .13em; }
+.palm-ui-link:focus-visible {
+  outline: 2px solid var(--palm-color-focus);
+  outline-offset: 3px;
+  border-radius: var(--palm-radius-xs);
+}
+.palm-ui-link__icon { display: inline-flex; align-items: center; vertical-align: middle; line-height: 0; }
+.palm-ui-link__icon > svg { display: block; inline-size: 1em; block-size: 1em; }
+.palm-ui-link__icon--leading { margin-inline-end: .25em; }
+.palm-ui-link__icon--trailing { margin-inline-start: .25em; }
+@media (hover: hover) {
+  .palm-ui-link:hover { text-decoration-thickness: .13em; }
+  .palm-ui-link[data-underline="hover"]:not(:hover, :focus-visible, :active) { text-decoration-line: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .palm-ui-link[data-underline="hover"] { text-decoration-line: none; }
+  .palm-ui-link[data-underline="hover"] .palm-ui-link__label {
+    padding-block-end: .2em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 0% max(1px, .08em);
+    transition: background-size var(--palm-motion-duration-normal) var(--palm-motion-easing-standard);
+  }
+  .palm-ui-link[data-underline="hover"][data-underline-style="dashed"] .palm-ui-link__label {
+    background-image: repeating-linear-gradient(to right, currentColor 0 .24em, transparent .24em .43em);
+  }
+  .palm-ui-link[data-underline="hover"]:is(:hover, :focus-visible, :active) .palm-ui-link__label {
+    background-size: 100% max(1px, .08em);
+  }
+}
+@media (forced-colors: active) {
+  .palm-ui-link { color: LinkText; }
+  .palm-ui-link:focus-visible { outline-color: Highlight; }
+}

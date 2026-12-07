@@ -1,0 +1,62 @@
+.palm-ui-avatar {
+  --palm-ui-avatar-size: var(--palm-avatar-size-md);
+  position: relative; display: inline-grid; place-items: center; flex: none; box-sizing: border-box;
+  inline-size: var(--palm-ui-avatar-size); block-size: var(--palm-ui-avatar-size); overflow: hidden;
+  background: var(--palm-avatar-background); color: var(--palm-avatar-foreground);
+  border-radius: var(--palm-avatar-radius-circle); font: var(--palm-font-weight-semibold) var(--palm-font-size-sm)/1 var(--palm-font-family-sans);
+}
+.palm-ui-avatar--sm { --palm-ui-avatar-size: var(--palm-avatar-size-sm); font-size: var(--palm-font-size-xs); }
+.palm-ui-avatar--lg { --palm-ui-avatar-size: var(--palm-avatar-size-lg); font-size: var(--palm-font-size-md); }
+.palm-ui-avatar--xl { --palm-ui-avatar-size: var(--palm-avatar-size-xl); font-size: var(--palm-font-size-lg); }
+.palm-ui-avatar[data-shape="rounded"] { border-radius: var(--palm-avatar-radius-rounded); }
+.palm-ui-avatar[data-tone] { background: var(--palm-tone-soft); color: var(--palm-tone-text); }
+.palm-ui-avatar__fallback {
+  max-inline-size: 100%; padding-inline: var(--palm-space-1); box-sizing: border-box;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.palm-ui-avatar__icon { display: block; inline-size: 1.3em; block-size: 1.3em; margin-inline: auto; }
+.palm-ui-avatar__image { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; visibility: hidden; }
+.palm-ui-avatar__image[data-loaded] { visibility: visible; }
+.palm-ui-avatar-group {
+  --palm-ui-avatar-group-size: var(--palm-avatar-size-md);
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--palm-avatar-group-gap);
+  box-sizing: border-box; max-inline-size: 100%; margin: 0; padding: 0; list-style: none;
+}
+.palm-ui-avatar-group[data-size="sm"] { --palm-ui-avatar-group-size: var(--palm-avatar-size-sm); }
+.palm-ui-avatar-group[data-size="lg"] { --palm-ui-avatar-group-size: var(--palm-avatar-size-lg); }
+.palm-ui-avatar-group[data-size="xl"] { --palm-ui-avatar-group-size: var(--palm-avatar-size-xl); }
+.palm-ui-avatar-group__item { display: flex; flex: none; }
+.palm-ui-avatar-group[data-layout="stack"] {
+  --palm-ui-avatar-group-overlap: min(var(--palm-avatar-group-overlap), calc(var(--palm-ui-avatar-group-size) * .4));
+  isolation: isolate; column-gap: 0; padding-inline-start: var(--palm-ui-avatar-group-overlap);
+}
+.palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item {
+  position: relative; margin-inline-start: calc(-1 * var(--palm-ui-avatar-group-overlap));
+}
+.palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item > .palm-ui-avatar {
+  border: var(--palm-control-indicator-width) solid var(--palm-avatar-group-ring);
+}
+.palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item:not(:last-child) .palm-ui-avatar__fallback {
+  inline-size: 100%; text-align: center;
+  padding-inline: 0 max(0px, calc(var(--palm-ui-avatar-group-overlap) - var(--palm-control-indicator-width)));
+}
+@media (hover: hover) {
+  .palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item:hover { z-index: 1; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item > .palm-ui-avatar {
+    /* Keep hit testing on the stationary list item during the lift. */
+    pointer-events: none;
+    transition: transform var(--palm-motion-duration-fast) var(--palm-motion-easing-standard);
+  }
+  .palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item:hover > .palm-ui-avatar {
+    transform: translateY(calc(-1 * var(--palm-space-1))) scale(1.06);
+    transition-duration: var(--palm-motion-duration-normal);
+  }
+  .palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item:not(:last-child):hover .palm-ui-avatar__fallback { padding-inline-end: 0; }
+}
+.palm-ui-avatar-group__overflow {
+  inline-size: auto; min-inline-size: var(--palm-ui-avatar-size); padding-inline: var(--palm-space-1);
+  background: var(--palm-avatar-group-overflow-background); color: var(--palm-avatar-group-overflow-foreground);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}

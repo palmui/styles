@@ -1,3 +1,22 @@
 # Palm UI Styles
 
-Framework-independent CSS foundation and presentation primitives.
+Framework-independent, token-driven CSS foundation. No JavaScript, framework runtime, remote fonts or global reset.
+
+```ts
+import '@palmui/tokens/palm.css';
+import '@palmui/styles/index.css';
+```
+
+```html
+<section class="palm-ui" data-palm-theme="midnight">
+  <button type="button" class="palm-ui-button palm-ui-button--primary">Save</button>
+</section>
+```
+
+Import the tokens first, then the aggregate or individual modules. For modular imports, include tones before tonal buttons/cards/badges. Scope typography explicitly with `.palm-ui`. Theme, radius and density belong to the token package.
+
+Modules: `base.css`, `tones.css`, `link.css`, `button.css`, `field.css`, `selection.css`, `surface.css`, `avatar.css`, `breadcrumb.css`, `progress.css`. Interactive components own their specific CSS and behavior; do not copy it here. The native select styles are not a custom combobox implementation. Standard checkbox styles are included; optional bounce and experimental button effects are intentionally deferred until their upstream provenance is reviewed. Dynamic progress and spinner values are supplied by their renderer.
+
+Before npm publication, use pinned Git revisions or packaged tarballs. Run `npm run build`, then `PALM_TOKENS_CSS=/path/to/tokens/dist/palm.css npm test` (or install the token peer dependency). No release or open-source license has been assigned.
+
+Visual parity and full accessibility require browser tests in consuming libraries and the gallery.
