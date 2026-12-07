@@ -20,3 +20,5 @@ Modules: `base.css`, `tones.css`, `link.css`, `button.css`, `button-effects.css`
 Before npm publication, use pinned Git revisions or packaged tarballs. Run `npm run build`, then `PALM_TOKENS_CSS=/path/to/tokens/dist/palm.css npm test` (or install the token peer dependency). No release or open-source license has been assigned.
 
 Visual parity and full accessibility require browser tests in consuming libraries and the gallery.
+
+The optional `@palmui/styles/profile-card.css` module contains the presentation of a profile card, composed from the shared card and button primitives. It is included in `index.css` and does not provide application state or behavior.

@@ -1,0 +1,63 @@
+.palm-ui-card.palm-ui-profile-card {
+  box-sizing: border-box;
+  inline-size: 18.75rem;
+  max-inline-size: 100%;
+  padding: var(--palm-space-4);
+  display: grid;
+  gap: var(--palm-space-4);
+  font-family: var(--palm-font-family-sans);
+  overflow-wrap: anywhere;
+}
+
+.palm-ui-card__inset.palm-ui-profile-card__media {
+  position: relative;
+  display: grid;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: min(var(--palm-radius-card), var(--palm-radius-control));
+}
+
+.palm-ui-profile-card__media img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.palm-ui-profile-card__placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--palm-color-text-muted);
+}
+
+.palm-ui-profile-card__header { display: grid; gap: var(--palm-space-1); }
+.palm-ui-profile-card__identity { display: flex; align-items: baseline; gap: var(--palm-space-2); }
+.palm-ui-profile-card__identity .palm-ui-card__heading { margin: 0; min-inline-size: 0; }
+.palm-ui-profile-card__verified { flex: none; display: grid; color: var(--palm-color-feedback-info); }
+
+.palm-ui-profile-card__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
+  gap: var(--palm-space-2);
+  margin: 0;
+  padding-block-start: var(--palm-space-3);
+  border-block-start: 1px solid var(--palm-card-border);
+}
+
+.palm-ui-profile-card__stat { display: flex; flex-direction: column; gap: var(--palm-space-1); min-inline-size: 0; }
+.palm-ui-profile-card__stat dt { font-size: var(--palm-font-size-xs); color: var(--palm-color-text-muted); }
+.palm-ui-profile-card__stat dd { order: -1; display: flex; align-items: baseline; gap: var(--palm-space-1); margin: 0; font-size: var(--palm-font-size-md); font-weight: var(--palm-font-weight-semibold); font-variant-numeric: tabular-nums; }
+.palm-ui-profile-card__stat dd svg { flex: none; color: var(--palm-color-feedback-warning); }
+
+.palm-ui-profile-card__actions { display: flex; align-items: flex-start; gap: var(--palm-space-2); }
+.palm-ui-profile-card__contact.palm-ui-button {
+  flex: 1;
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palm-ui-profile-card .palm-ui-button { transition: none; }
+}

@@ -65,3 +65,12 @@ test('native selection styles own the complete checkbox variants and visible mix
   assert.match(css, /\.palm-ui-checkbox__tick, \.palm-ui-checkbox\[data-variant="bounce"\] \.palm-ui-checkbox__mixed \{ stroke: HighlightText;/);
   assert.match(read('licenses/aqua.css-MIT-LICENSE.txt'), /MIT License/);
 });
+
+test('profile card is a token-driven presentation composition of existing card and button primitives', () => {
+  const profile = read('src/profile-card.css');
+  assert.match(profile, /\.palm-ui-card\.palm-ui-profile-card/);
+  assert.match(profile, /\.palm-ui-profile-card__media img/);
+  assert.match(profile, /\.palm-ui-profile-card__actions/);
+  assert.match(profile, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(profile, /@import|https?:\/\//i);
+});
