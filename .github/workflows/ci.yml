@@ -26,7 +26,7 @@ jobs:
       - name: Verify packaged CSS
         run: |
           npm pack --pack-destination "$RUNNER_TEMP"
-          npm --prefix .dependencies/tokens pack --pack-destination "$RUNNER_TEMP"
+          (cd .dependencies/tokens && npm pack --pack-destination "$RUNNER_TEMP")
           mkdir "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer"
           npm init -y >/dev/null
