@@ -56,10 +56,22 @@
 @keyframes palm-ui-feedback-spoke { from { opacity: 1; } to { opacity: .22; } }
 @keyframes palm-ui-feedback-progress { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 @media (prefers-reduced-motion: reduce) {
-  .palm-ui-progress__fill, .palm-ui-progress__buffer, .palm-ui-progress__ring-fill { transition: none; }
-  .palm-ui-progress[data-indeterminate] .palm-ui-progress__fill, .palm-ui-progress[data-indeterminate] .palm-ui-progress__ring, .palm-ui-spinner svg, .palm-ui-spinner__arc, .palm-ui-spinner__part { animation: none; }
+  /* Beat the specificity of every variant, including orbit and spokes. */
+  .palm-ui-progress *, .palm-ui-spinner * { animation: none !important; transition: none !important; }
+  .palm-ui-progress[data-indeterminate] .palm-ui-progress__fill {
+    inset-inline: 32% auto;
+    inline-size: 35%;
+    transform: none;
+  }
 }
 @media (forced-colors: active) {
   .palm-ui-progress__track, .palm-ui-progress__segment { outline: 1px solid CanvasText; }
   .palm-ui-progress, .palm-ui-spinner { --palm-ui-feedback-ink: Highlight; }
+  .palm-ui-progress__fill, .palm-ui-progress__segment[data-filled], .palm-ui-spinner__part {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .palm-ui-progress__ring-track, .palm-ui-spinner__track { stroke: CanvasText; forced-color-adjust: none; }
+  .palm-ui-progress__ring-fill, .palm-ui-spinner__arc { stroke: Highlight; forced-color-adjust: none; }
+  .palm-ui-spinner[data-variant="orbit"] .palm-ui-spinner__part { background: transparent; border-color: CanvasText; }
 }

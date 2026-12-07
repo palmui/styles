@@ -35,3 +35,10 @@ test('all mandatory shared CSS variables exist in tokens or styles', () => {
   const missing = [...css.matchAll(/var\((--palm-[\w-]+)\s*\)/g)].map(m => m[1]).filter(name => !definitions.has(name) && !external.has(name));
   assert.deepEqual([...new Set(missing)], []);
 });
+
+test('progress and spinner accessibility overrides belong to the shared CSS contract', () => {
+  const css = read('src/progress.css');
+  assert.match(css, /\.palm-ui-progress \*, \.palm-ui-spinner \* \{ animation: none !important; transition: none !important; \}/);
+  assert.match(css, /\.palm-ui-progress\[data-indeterminate\] \.palm-ui-progress__fill \{\s*inset-inline: 32% auto;\s*inline-size: 35%;\s*transform: none;/);
+  assert.match(css, /stroke: Highlight; forced-color-adjust: none/);
+});
