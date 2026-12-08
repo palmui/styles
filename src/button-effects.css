@@ -55,10 +55,10 @@
   }
 }
 
-.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="phenomenon"], [data-effect^="underline-"]):not(:disabled):not([aria-disabled="true"]) {
+.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"], [data-effect^="underline-"]):not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--palm-ui-effect-base);
 }
-.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="phenomenon"], [data-effect="volt"])::before {
+.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"], [data-effect="inset-to-outline"])::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -71,13 +71,13 @@
 }
 
 /* Align the moving fill with the outside corner of the button. */
-.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="phenomenon"])::before {
+.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"])::before {
   inset: calc(-1 * var(--palm-control-border-width));
   opacity: var(--palm-ui-effect-progress);
   transition-property: clip-path, transform, opacity;
 }
 
-.palm-ui-button:is(.palm-ui-button--secondary, .palm-ui-button--outline):is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="phenomenon"])::before {
+.palm-ui-button:is(.palm-ui-button--secondary, .palm-ui-button--outline):is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"])::before {
   border: var(--palm-control-border-width) solid transparent;
   background-clip: padding-box;
 }
@@ -98,7 +98,7 @@
 }
 
 /* Palm UI radial fill, inspired by the Phenomenon Studio visual reference. */
-.palm-ui-button[data-effect="phenomenon"]::before {
+.palm-ui-button[data-effect="radial-fill"]::before {
   clip-path: circle(calc(72% * var(--palm-ui-effect-progress)) at center);
   transition-duration: 800ms;
 }
@@ -108,46 +108,46 @@
    the moving inset layer recedes over its own hover surface. Transparent
    variants reveal a temporary tint on the way to a contour, not a resting
    filled background. */
-.palm-ui-button[data-effect="volt"] {
-  --palm-ui-effect-volt-fill: var(--palm-ui-effect-base);
-  --palm-ui-effect-volt-opacity: 1;
-  --palm-ui-effect-volt-scale: calc(.9 + .1 * var(--palm-ui-effect-progress));
+.palm-ui-button[data-effect="inset-to-outline"] {
+  --palm-ui-effect-inset-to-outline-fill: var(--palm-ui-effect-base);
+  --palm-ui-effect-inset-to-outline-opacity: 1;
+  --palm-ui-effect-inset-to-outline-scale: calc(.9 + .1 * var(--palm-ui-effect-progress));
 }
-.palm-ui-button[data-effect="volt"]:not(:disabled):not([aria-disabled="true"]) {
+.palm-ui-button[data-effect="inset-to-outline"]:not(:disabled):not([aria-disabled="true"]) {
   background-color: color-mix(in srgb, var(--palm-ui-effect-base) calc(100% * var(--palm-ui-effect-rest)), var(--palm-ui-effect-fill));
 }
-.palm-ui-button[data-effect="volt"]:is(.palm-ui-button--outline, .palm-ui-button--ghost, .palm-ui-button--text) {
-  --palm-ui-effect-volt-fill: var(--palm-ui-effect-fill);
-  --palm-ui-effect-volt-opacity: var(--palm-ui-effect-progress);
+.palm-ui-button[data-effect="inset-to-outline"]:is(.palm-ui-button--outline, .palm-ui-button--ghost, .palm-ui-button--text) {
+  --palm-ui-effect-inset-to-outline-fill: var(--palm-ui-effect-fill);
+  --palm-ui-effect-inset-to-outline-opacity: var(--palm-ui-effect-progress);
 }
-.palm-ui-button[data-effect="volt"]:is(.palm-ui-button--outline, .palm-ui-button--ghost, .palm-ui-button--text):not(:disabled, [aria-disabled="true"]) {
+.palm-ui-button[data-effect="inset-to-outline"]:is(.palm-ui-button--outline, .palm-ui-button--ghost, .palm-ui-button--text):not(:disabled, [aria-disabled="true"]) {
   background-color: transparent;
 }
-.palm-ui-button[data-effect="volt"].palm-ui-button--icon { border-radius: var(--palm-radius-full); }
-.palm-ui-button[data-effect="volt"]::before {
+.palm-ui-button[data-effect="inset-to-outline"].palm-ui-button--icon { border-radius: var(--palm-radius-full); }
+.palm-ui-button[data-effect="inset-to-outline"]::before {
   background: transparent;
-  box-shadow: inset 0 0 0 calc(var(--palm-control-height-lg) * var(--palm-ui-effect-rest)) var(--palm-ui-effect-volt-fill);
-  opacity: var(--palm-ui-effect-volt-opacity);
-  transform: scale(var(--palm-ui-effect-volt-scale));
+  box-shadow: inset 0 0 0 calc(var(--palm-control-height-lg) * var(--palm-ui-effect-rest)) var(--palm-ui-effect-inset-to-outline-fill);
+  opacity: var(--palm-ui-effect-inset-to-outline-opacity);
+  transform: scale(var(--palm-ui-effect-inset-to-outline-scale));
   transition: box-shadow var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), opacity var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
-.palm-ui-button[data-effect="volt"]:disabled::before, .palm-ui-button[data-effect="volt"][aria-disabled="true"]::before { content: none; }
+.palm-ui-button[data-effect="inset-to-outline"]:disabled::before, .palm-ui-button[data-effect="inset-to-outline"][aria-disabled="true"]::before { content: none; }
 
 /* Colorion 13–15, 40, 58–60 and 63 */
-.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="glow"], [data-effect="hard-shadow"], [data-effect="brutalist"], [data-effect="shadow-slide"]) {
+.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="glow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) {
   transition: background-color var(--palm-motion-duration-fast) var(--palm-ui-effect-easing),
     color var(--palm-motion-duration-fast) var(--palm-ui-effect-easing),
     border-color var(--palm-ui-effect-duration) var(--palm-ui-effect-easing),
     box-shadow var(--palm-ui-effect-duration) var(--palm-ui-effect-easing),
     transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
-.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="brutalist"], [data-effect="shadow-slide"]) {
+.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) {
   --palm-ui-effect-offset-x: calc(var(--palm-ui-effect-shift-x, 0px) * var(--palm-ui-effect-progress));
   --palm-ui-effect-offset-y: calc(var(--palm-ui-effect-shift-y, 0px) * var(--palm-ui-effect-progress));
   transform: translate(var(--palm-ui-effect-offset-x), var(--palm-ui-effect-offset-y));
 }
 /* Counter the visual translation so the resting hit area can still receive the click. */
-.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="brutalist"], [data-effect="shadow-slide"]):not(:disabled, [aria-disabled="true"])::after {
+.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]):not(:disabled, [aria-disabled="true"])::after {
   content: '';
   position: absolute;
   inset: calc(-1 * var(--palm-control-border-width));
@@ -170,7 +170,7 @@
   --palm-ui-effect-shift-y: -3px;
   box-shadow: calc(6px * var(--palm-ui-effect-progress)) calc(6px * var(--palm-ui-effect-progress)) var(--palm-ui-effect-edge);
 }
-.palm-ui-button[data-effect="brutalist"] {
+.palm-ui-button[data-effect="shadow-press"] {
   --palm-ui-effect-shift-x: 4px;
   --palm-ui-effect-shift-y: 4px;
   box-shadow: calc(4px * var(--palm-ui-effect-rest)) calc(4px * var(--palm-ui-effect-rest)) var(--palm-ui-effect-edge);
@@ -180,7 +180,7 @@
   --palm-ui-effect-shift-y: -3px;
   box-shadow: calc(-6px * var(--palm-ui-effect-progress)) calc(6px * var(--palm-ui-effect-progress)) var(--palm-ui-effect-edge);
 }
-.palm-ui-button:is([data-effect="border-draw"], [data-effect="ring-pulse"], [data-effect="volt"])::after {
+.palm-ui-button:is([data-effect="border-draw"], [data-effect="ring-pulse"], [data-effect="inset-to-outline"])::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -188,11 +188,11 @@
   border-radius: inherit;
   border: var(--palm-control-indicator-width) solid var(--palm-ui-effect-edge);
 }
-.palm-ui-button[data-effect="volt"]::after {
+.palm-ui-button[data-effect="inset-to-outline"]::after {
   inset: calc(-1 * var(--palm-control-border-width));
   border-color: currentColor;
   opacity: var(--palm-ui-effect-progress);
-  transform: scale(var(--palm-ui-effect-volt-scale));
+  transform: scale(var(--palm-ui-effect-inset-to-outline-scale));
   transition: opacity var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
 .palm-ui-button[data-effect="border-draw"]::after {
@@ -241,7 +241,7 @@
 @media (prefers-reduced-motion: reduce) {
   .palm-ui-button[data-effect], .palm-ui-button[data-effect]::before, .palm-ui-button[data-effect]::after,
   .palm-ui-button[data-effect] .palm-ui-button__label::after { transition: none; animation: none; }
-  .palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="brutalist"], [data-effect="shadow-slide"]) { --palm-ui-effect-offset-x: 0px; --palm-ui-effect-offset-y: 0px; }
+  .palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) { --palm-ui-effect-offset-x: 0px; --palm-ui-effect-offset-y: 0px; }
   .palm-ui-button[data-effect="pulse"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--palm-ui-effect-edge) calc(50% * var(--palm-ui-effect-progress)), transparent); }
   .palm-ui-button[data-effect="ring-pulse"]::after { opacity: var(--palm-ui-effect-progress); }
 }
@@ -249,5 +249,5 @@
 @media (forced-colors: active) {
   .palm-ui-button[data-effect]::before { display: none; }
   .palm-ui-button[data-effect]::after { border-color: Highlight; }
-  .palm-ui-button[data-effect="volt"]:not(:disabled):not([aria-disabled="true"]) { border-color: ButtonText; }
+  .palm-ui-button[data-effect="inset-to-outline"]:not(:disabled):not([aria-disabled="true"]) { border-color: ButtonText; }
 }

@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 const tokens = readFileSync(process.env.PALM_TOKENS_CSS || require.resolve('@palmui/tokens/palm.css'), 'utf8')
 const styles = readFileSync(new URL('../../dist/index.css', import.meta.url), 'utf8')
 import { themes, effects, cases, appearances, sizes, isUnderline } from './button-cases.mjs'
-const moving = {'shadow-grow':[0,-2],'hard-shadow':[-3,-3],brutalist:[4,4],'shadow-slide':[3,-3]}
+const moving = {'shadow-grow':[0,-2],'hard-shadow':[-3,-3],'shadow-press':[4,4],'shadow-slide':[3,-3]}
 const fixture = '<!doctype html><meta charset="utf-8"><style>'+tokens+'\n'+styles+'\nhtml,body{margin:0;}body{min-height:100vh;}.test-stage{height:100vh;display:grid;place-items:center;}#outside{position:absolute;top:8px;left:8px;}</style><main class="palm-ui test-stage"><button id="outside">Outside</button><button id="control" type="button"></button></main>'
 
 async function open(page) {
@@ -74,9 +74,9 @@ function matrixTranslation(transform){
   return parts.length===6?[parts[4],parts[5]]:[parts[12],parts[13]]
 }
 function assertChange(effect,rest,frame,context){
-  const pair=effect.startsWith('fill-')||effect==='phenomenon'?[rest.before.clip,frame.before.clip]
+  const pair=effect.startsWith('fill-')||effect==='radial-fill'?[rest.before.clip,frame.before.clip]
     :effect==='bloom'?[rest.before.transform,frame.before.transform]
-    :effect==='volt'?[rest.before.shadow,frame.before.shadow]
+    :effect==='inset-to-outline'?[rest.before.shadow,frame.before.shadow]
     :effect==='border-draw'?[rest.after.clip,frame.after.clip]
     :effect==='ring-pulse'?[rest.after.opacity,frame.after.opacity]
     :isUnderline(effect)?[rest.label.transform,frame.label.transform]

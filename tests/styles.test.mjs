@@ -41,13 +41,16 @@ test('progress and spinner accessibility overrides belong to the shared CSS cont
   assert.match(css, /\.palm-ui-progress \*, \.palm-ui-spinner \* \{ animation: none !important; transition: none !important; \}/);
   assert.match(css, /\.palm-ui-progress\[data-indeterminate\] \.palm-ui-progress__fill \{\s*inset-inline: 32% auto;\s*inline-size: 35%;\s*transform: none;/);
   assert.match(css, /stroke: Highlight; forced-color-adjust: none/);
+  assert.ok(css.includes('data-variant="sweeping-arc"'));
+  assert.ok(!css.includes('data-variant="youtube"'));
 });
 
 test('button effects are an opt-in module of the shared styles and do not require a framework', () => {
   const effects = read('src/button-effects.css');
-  for (const effect of ['bloom','volt','fill-up','fill-down','fill-left','fill-right','fill-x','fill-y','shadow-grow','glow','border-draw','pulse','hard-shadow','brutalist','shadow-slide','ring-pulse','phenomenon','underline-left','underline-right','underline-center']) {
+  for (const effect of ['bloom','inset-to-outline','fill-up','fill-down','fill-left','fill-right','fill-x','fill-y','shadow-grow','glow','border-draw','pulse','hard-shadow','shadow-press','shadow-slide','ring-pulse','radial-fill','underline-left','underline-right','underline-center']) {
     assert.ok(effects.includes('data-effect="' + effect + '"'), effect);
   }
+  for (const legacy of ['volt', 'phenomenon', 'brutalist']) assert.ok(!effects.includes('data-effect="' + legacy + '"'), legacy);
   assert.match(effects, /prefers-reduced-motion: reduce/);
   assert.match(effects, /forced-colors: active/);
   assert.match(effects, /:not\(:disabled, \[aria-disabled="true"\]\)/);

@@ -77,7 +77,7 @@ test('every supported Button and IconButton effect preserves variant identity an
             const expectedBorder=appearance==='secondary'?token('--palm-button-secondary-border'):appearance==='outline'?token('--palm-button-outline-border'):[0,0,0,0]
             const foreground=rgba(css.color),background=rgba(css.backgroundColor),border=rgba(css.borderTopColor)
             const contrastValues=[]
-            const layer=entry.effect.startsWith('fill-')||['bloom','phenomenon'].includes(entry.effect)
+            const layer=entry.effect.startsWith('fill-')||['bloom','radial-fill'].includes(entry.effect)
             for(const surface of surfaces){
               const parent=token(surface),base=over(background,parent)
               contrastValues.push(contrast(foreground,base))
@@ -90,7 +90,7 @@ test('every supported Button and IconButton effect preserves variant identity an
                   contrastValues.push(contrast(foreground,over(overlay,base)))
                 }
               }
-              if(entry.effect==='volt'&&(tone||['primary','secondary','danger'].includes(appearance))){
+              if(entry.effect==='inset-to-outline'&&(tone||['primary','secondary','danger'].includes(appearance))){
                 // The receding inset surface and its destination are both
                 // behind the unchanged semantic foreground.
                 contrastValues.push(contrast(foreground,over(expectedBackground,parent)))
@@ -103,7 +103,7 @@ test('every supported Button and IconButton effect preserves variant identity an
               contrast:Math.min(...contrastValues),hover:button.matches(':hover'),
               progress:css.getPropertyValue('--palm-ui-effect-progress').trim(),
               outlineMatches:equal(rgba(after.borderTopColor),foreground),
-              voltRestTransparent:Number(before.opacity)===0,
+              insetRestTransparent:Number(before.opacity)===0,
               decoration:css.textDecorationLine,
               edge:tone&&entry.effect!=='none'?equal(token('--palm-ui-effect-edge'),token(appearance==='white'?'--palm-color-text-primary':'--palm-tone-text')):true,
               motion:button.getAnimations({subtree:true}).length}
@@ -118,7 +118,7 @@ test('every supported Button and IconButton effect preserves variant identity an
           assert.ok(rest.border,label+' resting semantic border')
           assert.ok(rest.edge,label+' tone-aware effect color')
           assert.ok(rest.contrast>=4.5,label+' resting text contrast '+rest.contrast)
-          if(entry.effect==='volt'&&['ghost','outline','text'].includes(entry.appearance))assert.ok(rest.voltRestTransparent,label+' no resting tint')
+          if(entry.effect==='inset-to-outline'&&['ghost','outline','text'].includes(entry.appearance))assert.ok(rest.insetRestTransparent,label+' no resting tint')
           if(entry.icon)assert.ok(Math.abs(rest.width-rest.height)<.1,label+' square icon button')
           await page.mouse.move(rest.x,rest.y)
           const hover=await page.evaluate(index=>window.inspectVariant(index,true),index)
@@ -131,7 +131,7 @@ test('every supported Button and IconButton effect preserves variant identity an
           assert.ok(hover.contrast>=4.5,label+' hover text contrast '+hover.contrast)
           assert.ok(Math.abs(hover.width-rest.width)<.1&&Math.abs(hover.height-rest.height)<.1,label+' stable size')
           if(entry.effect!=='none')assert.equal(hover.progress,'1',label+' effect responds')
-          if(entry.effect==='volt'){
+          if(entry.effect==='inset-to-outline'){
             assert.ok(hover.outlineMatches,label+' contour uses semantic foreground')
             if(['ghost','outline','text'].includes(entry.appearance))assert.ok(hover.background,label+' remains transparent under contour')
           }

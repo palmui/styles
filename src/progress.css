@@ -34,7 +34,7 @@
 .palm-ui-spinner[data-size="lg"] { --palm-ui-spinner-size: var(--palm-space-10); }
 .palm-ui-spinner svg { display: block; inline-size: 100%; animation: palm-ui-feedback-spin var(--palm-ui-spinner-duration) linear infinite; }
 .palm-ui-spinner__arc { stroke-dasharray: 25 100; }
-.palm-ui-spinner[data-variant="youtube"] .palm-ui-spinner__arc { animation: palm-ui-feedback-spinner-arc calc(var(--palm-ui-spinner-duration) * 1.4) ease-in-out infinite; }
+.palm-ui-spinner[data-variant="sweeping-arc"] .palm-ui-spinner__arc { animation: palm-ui-feedback-spinner-arc calc(var(--palm-ui-spinner-duration) * 1.4) ease-in-out infinite; }
 .palm-ui-spinner__part { display: block; background: var(--palm-ui-feedback-ink); border-radius: var(--palm-radius-full); }
 .palm-ui-spinner:is([data-variant="dots"], [data-variant="bars"]) .palm-ui-spinner__part {
   inline-size: 22%; aspect-ratio: 1; animation: palm-ui-feedback-dot var(--palm-ui-spinner-duration) ease-in-out infinite;
