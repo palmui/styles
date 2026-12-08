@@ -134,20 +134,20 @@
 .palm-ui-button[data-effect="inset-to-outline"]:disabled::before, .palm-ui-button[data-effect="inset-to-outline"][aria-disabled="true"]::before { content: none; }
 
 /* Colorion 13–15, 40, 58–60 and 63 */
-.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="glow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) {
+.palm-ui-button:is([data-effect="soft-shadow-lift"], [data-effect="glow"], [data-effect="hard-shadow-lift"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) {
   transition: background-color var(--palm-motion-duration-fast) var(--palm-ui-effect-easing),
     color var(--palm-motion-duration-fast) var(--palm-ui-effect-easing),
     border-color var(--palm-ui-effect-duration) var(--palm-ui-effect-easing),
     box-shadow var(--palm-ui-effect-duration) var(--palm-ui-effect-easing),
     transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
-.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) {
+.palm-ui-button:is([data-effect="soft-shadow-lift"], [data-effect="hard-shadow-lift"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) {
   --palm-ui-effect-offset-x: calc(var(--palm-ui-effect-shift-x, 0px) * var(--palm-ui-effect-progress));
   --palm-ui-effect-offset-y: calc(var(--palm-ui-effect-shift-y, 0px) * var(--palm-ui-effect-progress));
   transform: translate(var(--palm-ui-effect-offset-x), var(--palm-ui-effect-offset-y));
 }
 /* Counter the visual translation so the resting hit area can still receive the click. */
-.palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]):not(:disabled, [aria-disabled="true"])::after {
+.palm-ui-button:is([data-effect="soft-shadow-lift"], [data-effect="hard-shadow-lift"], [data-effect="shadow-press"], [data-effect="shadow-slide"]):not(:disabled, [aria-disabled="true"])::after {
   content: '';
   position: absolute;
   inset: calc(-1 * var(--palm-control-border-width));
@@ -156,7 +156,7 @@
   transform: translate(calc(-1 * var(--palm-ui-effect-offset-x)), calc(-1 * var(--palm-ui-effect-offset-y)));
   transition: transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
-.palm-ui-button[data-effect="shadow-grow"] {
+.palm-ui-button[data-effect="soft-shadow-lift"] {
   --palm-ui-effect-shift-y: -2px;
   box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--palm-dialog-backdrop) calc(100% * var(--palm-ui-effect-progress)), transparent);
 }
@@ -165,7 +165,7 @@
     0 0 0 calc(3px * var(--palm-ui-effect-progress)) color-mix(in srgb, var(--palm-ui-effect-edge) 30%, transparent),
     0 0 calc(16px * var(--palm-ui-effect-progress)) color-mix(in srgb, var(--palm-ui-effect-edge) 40%, transparent);
 }
-.palm-ui-button[data-effect="hard-shadow"] {
+.palm-ui-button[data-effect="hard-shadow-lift"] {
   --palm-ui-effect-shift-x: -3px;
   --palm-ui-effect-shift-y: -3px;
   box-shadow: calc(6px * var(--palm-ui-effect-progress)) calc(6px * var(--palm-ui-effect-progress)) var(--palm-ui-effect-edge);
@@ -202,7 +202,7 @@
   transition: clip-path var(--palm-ui-effect-duration) var(--palm-ui-effect-easing),
     opacity var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
-.palm-ui-button[data-effect="pulse"] { animation: var(--palm-ui-effect-pulse, none) .9s ease-in-out; }
+.palm-ui-button[data-effect="shadow-pulse"] { animation: var(--palm-ui-effect-pulse, none) .9s ease-in-out; }
 .palm-ui-button[data-effect="ring-pulse"]::after { opacity: 0; animation: var(--palm-ui-effect-ring, none) 1.2s ease-out; }
 @keyframes palm-ui-button-pulse {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--palm-ui-effect-edge) 40%, transparent); }
@@ -241,8 +241,8 @@
 @media (prefers-reduced-motion: reduce) {
   .palm-ui-button[data-effect], .palm-ui-button[data-effect]::before, .palm-ui-button[data-effect]::after,
   .palm-ui-button[data-effect] .palm-ui-button__label::after { transition: none; animation: none; }
-  .palm-ui-button:is([data-effect="shadow-grow"], [data-effect="hard-shadow"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) { --palm-ui-effect-offset-x: 0px; --palm-ui-effect-offset-y: 0px; }
-  .palm-ui-button[data-effect="pulse"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--palm-ui-effect-edge) calc(50% * var(--palm-ui-effect-progress)), transparent); }
+  .palm-ui-button:is([data-effect="soft-shadow-lift"], [data-effect="hard-shadow-lift"], [data-effect="shadow-press"], [data-effect="shadow-slide"]) { --palm-ui-effect-offset-x: 0px; --palm-ui-effect-offset-y: 0px; }
+  .palm-ui-button[data-effect="shadow-pulse"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--palm-ui-effect-edge) calc(50% * var(--palm-ui-effect-progress)), transparent); }
   .palm-ui-button[data-effect="ring-pulse"]::after { opacity: var(--palm-ui-effect-progress); }
 }
 
