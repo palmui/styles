@@ -1,6 +1,14 @@
 # Palm UI Styles
 
-Framework-independent, token-driven CSS foundation. No JavaScript, framework runtime, remote fonts or global reset.
+Token-driven CSS for native HTML and framework components. No JavaScript, framework runtime, remote fonts or global reset.
+
+## Use
+
+This README targets the 0.1.0 source package and its compatible [token package](https://github.com/palmui/tokens). Registry availability is not assumed. With Node.js 20.19+, pack both from trusted, pinned checkouts (`npm pack`) and install the matching archives:
+
+```sh
+npm install /path/to/palmui-tokens-0.1.0.tgz /path/to/palmui-styles-0.1.0.tgz
+```
 
 ```ts
 import '@palmui/tokens/palm.css';
@@ -13,20 +21,27 @@ import '@palmui/styles/index.css';
 </section>
 ```
 
-Import the tokens first, then the aggregate or individual modules. For modular imports, include tones before tonal buttons/cards/badges. Scope typography explicitly with `.palm-ui`. Theme, radius and density belong to the token package.
+Scope typography with `.palm-ui`. Import tokens before the aggregate stylesheet, or choose individual modules under `@palmui/styles/`:
 
-Modules: `base.css`, `tones.css`, `link.css`, `button.css`, `button-effects.css`, `field.css`, `selection.css`, `surface.css`, `avatar.css`, `breadcrumb.css`, `progress.css`. Interactive components own their specific CSS and behavior; do not copy it here. The native select styles are not a custom combobox implementation. The selection module includes native radio, switch and both outline/bounce checkbox styles. Button effects are available in the aggregate or as an optional module loaded after `button.css`. Use the native `disabled` attribute for disabled HTML buttons; when deliberately using a focusable `aria-disabled` button, its application must prevent activation (CSS does not implement disabled behavior). Dynamic progress and spinner values are supplied by their renderer.
+| CSS module | Styles |
+| --- | --- |
+| `base.css`, `tones.css` | Typography, accessibility utilities and semantic tones |
+| `button.css`, `button-effects.css`, `link.css` | Buttons, icon buttons, hover effects and links |
+| `field.css`, `selection.css` | Inputs, native select, textarea, labels, counters, checkbox, radio and switch |
+| `surface.css` | Cards, badges, alerts, dividers, keyboard keys and skeletons |
+| `avatar.css`, `profile-card.css` | Avatars, groups and profile card presentation |
+| `breadcrumb.css`, `progress.css` | Breadcrumbs, progress and spinner presentation |
 
-Before npm publication, use pinned Git revisions or packaged tarballs. Run `npm run build`, then `PALM_TOKENS_CSS=/path/to/tokens/dist/palm.css npm test` (or install the token peer dependency). No release or open-source license has been assigned.
+For modular imports, load tones before tonal buttons, cards or badges, and button effects after button styles. Interactive packages provide their own component-specific CSS and behavior.
 
-Visual parity and full accessibility require browser tests in consuming libraries and the gallery.
+## Buttons and effects
 
-The optional `@palmui/styles/profile-card.css` module contains the presentation of a profile card, composed from the shared card and button primitives. It is included in `index.css` and does not provide application state or behavior.
+Use `palm-ui-button` with `--primary`, `--secondary`, `--outline`, `--ghost`, `--text`, `--danger` or `--tone` modifiers (for example `palm-ui-button--outline`). Size modifiers include `--sm` and `--lg`; `--block` expands a button.
 
-Button hover effects use the shared CSS contract. Disabled and aria-disabled controls immediately stop decorative entry/exit transitions, including pseudo-elements, even if availability changes while hovered or keyboard-focused. Loading retains its separate indicator; reduced-motion disables its rotation. The original resting geometry and enabled motion are unchanged.
+Opt into hover motion with `data-effect`: none, fill-up/down/left/right/x/y, scale-fill, radial-fill, inset-to-outline, soft-shadow-lift, hard-shadow-lift, shadow-press, shadow-slide, glow, border-draw, ring-pulse, shadow-pulse, and underline-left/right/center. Underline effects are for text buttons, not icon buttons. Filled variants retain their semantic foreground and background; transparent variants retain their border and transparency at rest. Disabled and aria-disabled controls stop decorative hover transitions. Use native `disabled` where possible; an application using `aria-disabled` must prevent activation itself.
 
-The independent Chromium suite (`npm run test:browser`) exercises every public Button and IconButton hover preset, actual mouse/keyboard/touch input, interrupted transitions, directional clipping, edge hit areas, reduced motion and forced colors. It uses the generated tokens for all eight themes. Set `PALM_TOKENS_CSS` to a built token stylesheet and install Playwright Chromium before running locally. Playwright is a development dependency only.
+Native selection styles do not implement a custom combobox. Dynamic progress values and loading state are supplied by the renderer. Theme, density and radius are controlled by the token package.
 
-### Effect compatibility
+[Interactive examples](https://palmui.github.io/) · [Button guide](https://github.com/palmui/palmui.github.io/blob/main/docs/components/button.md)
 
-All published effects remain available for the supported variants; the three underline presets intentionally apply only to text buttons and are excluded from IconButton. Filled variants (`primary`, `secondary`, `danger`, semantic tones) keep their own foreground and background colors throughout inset-to-outline; the animated inset layer recedes over the variant's hover surface. Transparent variants (`outline`, `ghost`, `text`) keep their resting transparency and existing border; inset-to-outline transitions into a contour using their foreground. The `scale-fill` preset scales the fill layer from the center; the `radial-fill` preset reveals a circular surface from its center; `shadow-press` moves the button toward its hard shadow as the shadow contracts. The spinner's `sweeping-arc` variant animates the arc length and rotation without a track. `soft-shadow-lift` and `hard-shadow-lift` lift the button with soft and hard shadows respectively; `shadow-pulse` expands and fades a shadow without moving the button. Colored shadow/ring effects use tone-aware edge colors. A text button without an effect has simple hover underlining. For design consistency, prefer fills and scale-fill on filled buttons, border-draw/inset-to-outline on outline, scale-fill or a gentle fill on ghost, and underline on text. Dramatic hard-shadow-lift/shadow-press/shadow-pulse effects remain opt-in rather than defaults. The Chromium variant matrix checks all 406 supported appearance/effect combinations in each of eight themes, using real pointer hover and checking semantic colors, border preservation, text contrast and geometry. This is a targeted contrast check, not a complete WCAG conformance audit.
+License: UNLICENSED. See [third-party notices](THIRD_PARTY_NOTICES.md) for included licensed material.
