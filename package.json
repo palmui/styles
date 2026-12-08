@@ -42,9 +42,13 @@
     "build": "node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "prepare": "npm run build",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:browser": "node --test tests/browser/*.test.mjs"
   },
   "engines": {
     "node": ">=20.19"
+  },
+  "devDependencies": {
+    "playwright": "1.65.0"
   }
 }

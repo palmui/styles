@@ -23,6 +23,11 @@ jobs:
       - run: npm test
         env:
           PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
+      - run: npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+        env:
+          PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
       - name: Verify packaged CSS
         run: |
           npm pack --pack-destination "$RUNNER_TEMP"

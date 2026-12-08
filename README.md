@@ -24,3 +24,5 @@ Visual parity and full accessibility require browser tests in consuming librarie
 The optional `@palmui/styles/profile-card.css` module contains the presentation of a profile card, composed from the shared card and button primitives. It is included in `index.css` and does not provide application state or behavior.
 
 Button hover effects use the shared CSS contract. Disabled and aria-disabled controls immediately stop decorative entry/exit transitions, including pseudo-elements, even if availability changes while hovered or keyboard-focused. Loading retains its separate indicator; reduced-motion disables its rotation. The original resting geometry and enabled motion are unchanged.
+
+The independent Chromium suite (`npm run test:browser`) exercises every public Button and IconButton hover preset, actual mouse/keyboard/touch input, interrupted transitions, directional clipping, edge hit areas, reduced motion and forced colors. It uses the generated tokens for all eight themes. Set `PALM_TOKENS_CSS` to a built token stylesheet and install Playwright Chromium before running locally. Playwright is a development dependency only.
