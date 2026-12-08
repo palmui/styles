@@ -47,10 +47,10 @@ test('progress and spinner accessibility overrides belong to the shared CSS cont
 
 test('button effects are an opt-in module of the shared styles and do not require a framework', () => {
   const effects = read('src/button-effects.css');
-  for (const effect of ['scale-fill','inset-to-outline','fill-up','fill-down','fill-left','fill-right','fill-x','fill-y','soft-shadow-lift','glow','border-draw','shadow-pulse','hard-shadow-lift','shadow-press','shadow-slide','ring-pulse','radial-fill','underline-left','underline-right','underline-center']) {
+  for (const effect of ['scale-fill','inset-to-outline','fill-up','fill-down','fill-left','fill-right','fill-center-x','fill-center-y','soft-shadow-lift','glow','border-wipe-right','shadow-pulse','hard-shadow-lift','shadow-press','shadow-slide','ring-pulse','radial-fill','underline-from-left','underline-from-right','underline-from-center']) {
     assert.ok(effects.includes('data-effect="' + effect + '"'), effect);
   }
-  for (const legacy of ['volt', 'phenomenon', 'brutalist', 'bloom', 'shadow-grow', 'hard-shadow', 'pulse']) assert.ok(!effects.includes('data-effect="' + legacy + '"'), legacy);
+  for (const legacy of ['volt', 'phenomenon', 'brutalist', 'bloom', 'shadow-grow', 'hard-shadow', 'pulse', 'fill-x', 'fill-y', 'underline-left', 'underline-right', 'underline-center', 'border-draw']) assert.ok(!effects.includes('data-effect="' + legacy + '"'), legacy);
   assert.match(effects, /prefers-reduced-motion: reduce/);
   assert.match(effects, /forced-colors: active/);
   assert.match(effects, /:not\(:disabled, \[aria-disabled="true"\]\)/);

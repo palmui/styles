@@ -77,7 +77,7 @@ function assertChange(effect,rest,frame,context){
   const pair=effect.startsWith('fill-')||effect==='radial-fill'?[rest.before.clip,frame.before.clip]
     :effect==='scale-fill'?[rest.before.transform,frame.before.transform]
     :effect==='inset-to-outline'?[rest.before.shadow,frame.before.shadow]
-    :effect==='border-draw'?[rest.after.clip,frame.after.clip]
+    :effect==='border-wipe-right'?[rest.after.clip,frame.after.clip]
     :effect==='ring-pulse'?[rest.after.opacity,frame.after.opacity]
     :isUnderline(effect)?[rest.label.transform,frame.label.transform]
     :effect==='none'?[rest.body.background,frame.body.background]
@@ -90,7 +90,7 @@ function insetValues(value){
   const p=match[1].split(/\s+/).map(parseFloat)
   return p.length===1?[p[0],p[0],p[0],p[0]]:p.length===2?[p[0],p[1],p[0],p[1]]:p.length===3?[p[0],p[1],p[2],p[1]]:p
 }
-const directions={'fill-up':[100,0,0,0],'fill-down':[0,0,100,0],'fill-left':[0,0,0,100],'fill-right':[0,100,0,0],'fill-x':[0,50,0,50],'fill-y':[50,0,50,0]}
+const directions={'fill-up':[100,0,0,0],'fill-down':[0,0,100,0],'fill-left':[0,0,0,100],'fill-right':[0,100,0,0],'fill-center-x':[0,50,0,50],'fill-center-y':[50,0,50,0]}
 function assertDirection(effect,rest,frame,context){
   if(!directions[effect])return
   const idle=insetValues(rest.before.clip),end=insetValues(frame.before.clip)

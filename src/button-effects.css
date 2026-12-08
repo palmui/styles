@@ -87,8 +87,8 @@
 .palm-ui-button[data-effect="fill-down"]::before { clip-path: inset(0 0 calc(100% * var(--palm-ui-effect-rest)) 0); }
 .palm-ui-button[data-effect="fill-left"]::before { clip-path: inset(0 0 0 calc(100% * var(--palm-ui-effect-rest))); }
 .palm-ui-button[data-effect="fill-right"]::before { clip-path: inset(0 calc(100% * var(--palm-ui-effect-rest)) 0 0); }
-.palm-ui-button[data-effect="fill-x"]::before { clip-path: inset(0 calc(50% * var(--palm-ui-effect-rest))); }
-.palm-ui-button[data-effect="fill-y"]::before { clip-path: inset(calc(50% * var(--palm-ui-effect-rest)) 0); }
+.palm-ui-button[data-effect="fill-center-x"]::before { clip-path: inset(0 calc(50% * var(--palm-ui-effect-rest))); }
+.palm-ui-button[data-effect="fill-center-y"]::before { clip-path: inset(calc(50% * var(--palm-ui-effect-rest)) 0); }
 
 /* CommentSubscriptionButton uses the same expanding surface. */
 .palm-ui-button[data-effect="scale-fill"][aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) { --palm-ui-effect-progress: 1; }
@@ -180,7 +180,7 @@
   --palm-ui-effect-shift-y: -3px;
   box-shadow: calc(-6px * var(--palm-ui-effect-progress)) calc(6px * var(--palm-ui-effect-progress)) var(--palm-ui-effect-edge);
 }
-.palm-ui-button:is([data-effect="border-draw"], [data-effect="ring-pulse"], [data-effect="inset-to-outline"])::after {
+.palm-ui-button:is([data-effect="border-wipe-right"], [data-effect="ring-pulse"], [data-effect="inset-to-outline"])::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -195,7 +195,7 @@
   transform: scale(var(--palm-ui-effect-inset-to-outline-scale));
   transition: opacity var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
-.palm-ui-button[data-effect="border-draw"]::after {
+.palm-ui-button[data-effect="border-wipe-right"]::after {
   border-color: currentColor;
   clip-path: inset(0 calc(100% * var(--palm-ui-effect-rest)) 0 0);
   opacity: var(--palm-ui-effect-progress);
@@ -223,9 +223,9 @@
   transform: scaleX(var(--palm-ui-effect-progress));
   transition: transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
-.palm-ui-button[data-effect="underline-left"] .palm-ui-button__label::after { transform-origin: left; }
-.palm-ui-button[data-effect="underline-right"] .palm-ui-button__label::after { transform-origin: right; }
-.palm-ui-button[data-effect="underline-center"] .palm-ui-button__label::after { transform-origin: center; }
+.palm-ui-button[data-effect="underline-from-left"] .palm-ui-button__label::after { transform-origin: left; }
+.palm-ui-button[data-effect="underline-from-right"] .palm-ui-button__label::after { transform-origin: right; }
+.palm-ui-button[data-effect="underline-from-center"] .palm-ui-button__label::after { transform-origin: center; }
 
 /* Availability can change while the pointer is over a button. Cancel decorative
    entry/exit transitions immediately, rather than letting an inactive control
