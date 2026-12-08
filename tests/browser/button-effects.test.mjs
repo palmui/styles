@@ -75,7 +75,7 @@ function matrixTranslation(transform){
 }
 function assertChange(effect,rest,frame,context){
   const pair=effect.startsWith('fill-')||effect==='radial-fill'?[rest.before.clip,frame.before.clip]
-    :effect==='bloom'?[rest.before.transform,frame.before.transform]
+    :effect==='scale-fill'?[rest.before.transform,frame.before.transform]
     :effect==='inset-to-outline'?[rest.before.shadow,frame.before.shadow]
     :effect==='border-draw'?[rest.after.clip,frame.after.clip]
     :effect==='ring-pulse'?[rest.after.opacity,frame.after.opacity]
@@ -238,7 +238,7 @@ test('touch, forced colors and loading retain native accessibility without stick
     assert.equal(state.animations.length,0,effect+' forced-color reduced motion')
   }
   await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'})
-  await configure(page,{effect:'bloom',icon:false})
+  await configure(page,{effect:'scale-fill',icon:false})
   await page.locator('#control').evaluate(el=>{
     el.disabled=true;el.setAttribute('aria-busy','true')
     const loader=document.createElement('span');loader.className='palm-ui-button__loader';el.append(loader)

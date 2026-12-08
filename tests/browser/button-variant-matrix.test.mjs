@@ -77,7 +77,7 @@ test('every supported Button and IconButton effect preserves variant identity an
             const expectedBorder=appearance==='secondary'?token('--palm-button-secondary-border'):appearance==='outline'?token('--palm-button-outline-border'):[0,0,0,0]
             const foreground=rgba(css.color),background=rgba(css.backgroundColor),border=rgba(css.borderTopColor)
             const contrastValues=[]
-            const layer=entry.effect.startsWith('fill-')||['bloom','radial-fill'].includes(entry.effect)
+            const layer=entry.effect.startsWith('fill-')||['scale-fill','radial-fill'].includes(entry.effect)
             for(const surface of surfaces){
               const parent=token(surface),base=over(background,parent)
               contrastValues.push(contrast(foreground,base))

@@ -6,7 +6,7 @@
   --palm-ui-effect-easing: var(--palm-motion-easing-standard);
   --palm-ui-effect-base: transparent;
   --palm-ui-effect-fill: var(--palm-color-bg-hover);
-  --palm-ui-effect-bloom: color-mix(in srgb, var(--palm-color-accent-text) 14%, transparent);
+  --palm-ui-effect-scale-fill: color-mix(in srgb, var(--palm-color-accent-text) 14%, transparent);
   --palm-ui-effect-edge: var(--palm-color-accent-text);
   isolation: isolate;
 }
@@ -34,7 +34,7 @@
   --palm-ui-effect-edge: var(--palm-color-text-primary);
 }
 .palm-ui-button[data-effect]:is(.palm-ui-button--primary, .palm-ui-button--secondary, .palm-ui-button--danger, .palm-ui-button--tone) {
-  --palm-ui-effect-bloom: var(--palm-ui-effect-fill);
+  --palm-ui-effect-scale-fill: var(--palm-ui-effect-fill);
 }
 
 .palm-ui-button[data-effect]:not(:disabled, [aria-disabled="true"]):is(:focus-visible, :active) {
@@ -55,10 +55,10 @@
   }
 }
 
-.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"], [data-effect^="underline-"]):not(:disabled):not([aria-disabled="true"]) {
+.palm-ui-button:is([data-effect^="fill-"], [data-effect="scale-fill"], [data-effect="radial-fill"], [data-effect^="underline-"]):not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--palm-ui-effect-base);
 }
-.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"], [data-effect="inset-to-outline"])::before {
+.palm-ui-button:is([data-effect^="fill-"], [data-effect="scale-fill"], [data-effect="radial-fill"], [data-effect="inset-to-outline"])::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -71,13 +71,13 @@
 }
 
 /* Align the moving fill with the outside corner of the button. */
-.palm-ui-button:is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"])::before {
+.palm-ui-button:is([data-effect^="fill-"], [data-effect="scale-fill"], [data-effect="radial-fill"])::before {
   inset: calc(-1 * var(--palm-control-border-width));
   opacity: var(--palm-ui-effect-progress);
   transition-property: clip-path, transform, opacity;
 }
 
-.palm-ui-button:is(.palm-ui-button--secondary, .palm-ui-button--outline):is([data-effect^="fill-"], [data-effect="bloom"], [data-effect="radial-fill"])::before {
+.palm-ui-button:is(.palm-ui-button--secondary, .palm-ui-button--outline):is([data-effect^="fill-"], [data-effect="scale-fill"], [data-effect="radial-fill"])::before {
   border: var(--palm-control-border-width) solid transparent;
   background-clip: padding-box;
 }
@@ -91,9 +91,9 @@
 .palm-ui-button[data-effect="fill-y"]::before { clip-path: inset(calc(50% * var(--palm-ui-effect-rest)) 0); }
 
 /* CommentSubscriptionButton uses the same expanding surface. */
-.palm-ui-button[data-effect="bloom"][aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) { --palm-ui-effect-progress: 1; }
-.palm-ui-button[data-effect="bloom"]::before {
-  background-color: var(--palm-ui-effect-bloom);
+.palm-ui-button[data-effect="scale-fill"][aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) { --palm-ui-effect-progress: 1; }
+.palm-ui-button[data-effect="scale-fill"]::before {
+  background-color: var(--palm-ui-effect-scale-fill);
   transform: scale(var(--palm-ui-effect-progress));
 }
 
