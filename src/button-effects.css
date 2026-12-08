@@ -204,6 +204,17 @@
 .palm-ui-button[data-effect="underline-right"] .palm-ui-button__label::after { transform-origin: right; }
 .palm-ui-button[data-effect="underline-center"] .palm-ui-button__label::after { transform-origin: center; }
 
+/* Availability can change while the pointer is over a button. Cancel decorative
+   entry/exit transitions immediately, rather than letting an inactive control
+   finish its previous hover animation. The loading indicator remains separate. */
+.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"]),
+.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"])::before,
+.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"])::after,
+.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"]) .palm-ui-button__label::after {
+  transition: none;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .palm-ui-button[data-effect], .palm-ui-button[data-effect]::before, .palm-ui-button[data-effect]::after,
   .palm-ui-button[data-effect] .palm-ui-button__label::after { transition: none; animation: none; }

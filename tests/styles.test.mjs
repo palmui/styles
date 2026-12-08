@@ -74,3 +74,19 @@ test('profile card is a token-driven presentation composition of existing card a
   assert.match(profile, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(profile, /@import|https?:\/\//i);
 });
+
+test('disabled and aria-disabled buttons stop in-flight hover transitions', () => {
+  const button = read('src/button.css');
+  const effects = read('src/button-effects.css');
+  assert.match(button, /\.palm-ui-button:disabled, \.palm-ui-button\[aria-disabled="true"\] \{[^}]*transition: none;/);
+  assert.match(button, /@media \(hover: hover\) \{\s*\.palm-ui-icon-button:not\(:disabled, \[aria-disabled="true"\]\):hover/);
+  const inactive = effects.slice(effects.indexOf('/* Availability can change'), effects.indexOf('@media (prefers-reduced-motion: reduce)'));
+  for (const selector of [
+    '.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"])',
+    '.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"])::before',
+    '.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"])::after',
+    '.palm-ui-button[data-effect]:is(:disabled, [aria-disabled="true"]) .palm-ui-button__label::after',
+  ]) assert.ok(inactive.includes(selector), selector);
+  assert.match(inactive, /transition: none;\s*animation: none;/);
+  assert.doesNotMatch(inactive, /__loader|__spinner/);
+});

@@ -13,7 +13,7 @@
 .palm-ui-button:focus-visible, .palm-ui-icon-button:focus-visible {
   outline: 2px solid var(--palm-color-focus); outline-offset: 3px;
 }
-.palm-ui-button:disabled, .palm-ui-button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
+.palm-ui-button:disabled, .palm-ui-button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; transition: none; }
 .palm-ui-button--primary { color: var(--palm-button-primary-foreground); background: var(--palm-button-primary-background); }
 .palm-ui-button--secondary { color: var(--palm-button-secondary-foreground); background: var(--palm-button-secondary-background); border-color: var(--palm-button-secondary-border); }
 .palm-ui-button--outline { background: transparent; border-color: var(--palm-button-outline-border); color: var(--palm-color-text-primary); }
@@ -48,8 +48,10 @@
 .palm-ui-icon-button { display: inline-grid; place-items: center; min-width: var(--palm-control-height); height: var(--palm-control-height);
   border: 1px solid var(--palm-color-border-default); border-radius: var(--palm-radius-control);
   background: var(--palm-color-bg-control); color: var(--palm-color-text-secondary); cursor: pointer; font: inherit; }
-.palm-ui-icon-button:hover { background: var(--palm-color-bg-hover); color: var(--palm-color-text-primary); }
-.palm-ui-icon-button:disabled { opacity: .5; cursor: not-allowed; }
+@media (hover: hover) {
+  .palm-ui-icon-button:not(:disabled, [aria-disabled="true"]):hover { background: var(--palm-color-bg-hover); color: var(--palm-color-text-primary); }
+}
+.palm-ui-icon-button:disabled, .palm-ui-icon-button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .palm-ui-button { transition: none; }
   .palm-ui-button__spinner, .palm-ui-button__loader { animation: none; }

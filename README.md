@@ -22,3 +22,5 @@ Before npm publication, use pinned Git revisions or packaged tarballs. Run `npm 
 Visual parity and full accessibility require browser tests in consuming libraries and the gallery.
 
 The optional `@palmui/styles/profile-card.css` module contains the presentation of a profile card, composed from the shared card and button primitives. It is included in `index.css` and does not provide application state or behavior.
+
+Button hover effects use the shared CSS contract. Disabled and aria-disabled controls immediately stop decorative entry/exit transitions, including pseudo-elements, even if availability changes while hovered or keyboard-focused. Loading retains its separate indicator; reduced-motion disables its rotation. The original resting geometry and enabled motion are unchanged.
