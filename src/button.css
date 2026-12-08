@@ -26,6 +26,7 @@
   .palm-ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { background: var(--palm-button-secondary-hover); }
   .palm-ui-button--outline:not(:disabled, [aria-disabled="true"]):hover { background: var(--palm-color-bg-hover); }
   .palm-ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { color: var(--palm-color-text-primary); background: var(--palm-button-ghost-hover); }
+  .palm-ui-button--text:not([data-effect], :disabled, [aria-disabled="true"]):hover { text-decoration: underline; text-underline-offset: .15em; }
   .palm-ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in srgb, var(--palm-button-danger-foreground) 8%, var(--palm-button-danger-background)); }
   .palm-ui-button--tone:not(:disabled):not([aria-disabled="true"]):hover { background: var(--palm-tone-hover); }
 }

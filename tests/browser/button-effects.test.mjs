@@ -7,14 +7,8 @@ import { chromium } from 'playwright'
 const require = createRequire(import.meta.url)
 const tokens = readFileSync(process.env.PALM_TOKENS_CSS || require.resolve('@palmui/tokens/palm.css'), 'utf8')
 const styles = readFileSync(new URL('../../dist/index.css', import.meta.url), 'utf8')
-const themes = ['midnight','graphite','ember','slate','carbon','smoke','porcelain','paper']
-const shared = ['none','bloom','volt','fill-up','fill-down','fill-left','fill-right','fill-x','fill-y','shadow-grow','glow','border-draw','pulse','hard-shadow','brutalist','shadow-slide','ring-pulse']
-const effects = [...shared,'phenomenon','underline-left','underline-right','underline-center']
+import { themes, effects, cases, appearances, sizes, isUnderline } from './button-cases.mjs'
 const moving = {'shadow-grow':[0,-2],'hard-shadow':[-3,-3],brutalist:[4,4],'shadow-slide':[3,-3]}
-const cases = [...effects.map(effect=>({effect,icon:false})),...shared.map(effect=>({effect,icon:true}))]
-const appearances = ['primary','secondary','outline','ghost','danger','white','accent','green','yellow','red','blue']
-const sizes = ['sm','md','lg']
-const isUnderline = effect => effect.startsWith('underline-')
 const fixture = '<!doctype html><meta charset="utf-8"><style>'+tokens+'\n'+styles+'\nhtml,body{margin:0;}body{min-height:100vh;}.test-stage{height:100vh;display:grid;place-items:center;}#outside{position:absolute;top:8px;left:8px;}</style><main class="palm-ui test-stage"><button id="outside">Outside</button><button id="control" type="button"></button></main>'
 
 async function open(page) {

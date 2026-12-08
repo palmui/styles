@@ -27,6 +27,11 @@
 .palm-ui-button[data-effect].palm-ui-button--tone {
   --palm-ui-effect-base: var(--palm-tone-fill);
   --palm-ui-effect-fill: var(--palm-tone-hover);
+  --palm-ui-effect-edge: var(--palm-tone-text);
+}
+/* White is neutral, and its badge text token can be dark on a dark canvas. */
+.palm-ui-button[data-effect].palm-ui-button--tone.palm-ui-tone--white {
+  --palm-ui-effect-edge: var(--palm-color-text-primary);
 }
 .palm-ui-button[data-effect]:is(.palm-ui-button--primary, .palm-ui-button--secondary, .palm-ui-button--danger, .palm-ui-button--tone) {
   --palm-ui-effect-bloom: var(--palm-ui-effect-fill);
@@ -93,22 +98,33 @@
   transition-duration: 800ms;
 }
 
-/* Palm UI inset-to-outline transition; adapted visual reference: Codrops Sacnite. */
+/* Palm UI inset-to-outline transition; adapted visual reference: Codrops Sacnite.
+   Retain the variant's semantic surface, text and border. For a filled button,
+   the moving inset layer recedes over its own hover surface. Transparent
+   variants reveal a temporary tint on the way to a contour, not a resting
+   filled background. */
 .palm-ui-button[data-effect="volt"] {
-  --palm-ui-effect-volt-fill: color-mix(in srgb, var(--palm-ui-effect-base) 12%, var(--palm-color-bg-hover));
+  --palm-ui-effect-volt-fill: var(--palm-ui-effect-base);
+  --palm-ui-effect-volt-opacity: 1;
   --palm-ui-effect-volt-scale: calc(.9 + .1 * var(--palm-ui-effect-progress));
 }
 .palm-ui-button[data-effect="volt"]:not(:disabled):not([aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--palm-ui-effect-base) calc(100% * var(--palm-ui-effect-rest)), var(--palm-ui-effect-fill));
+}
+.palm-ui-button[data-effect="volt"]:is(.palm-ui-button--outline, .palm-ui-button--ghost, .palm-ui-button--text) {
+  --palm-ui-effect-volt-fill: var(--palm-ui-effect-fill);
+  --palm-ui-effect-volt-opacity: var(--palm-ui-effect-progress);
+}
+.palm-ui-button[data-effect="volt"]:is(.palm-ui-button--outline, .palm-ui-button--ghost, .palm-ui-button--text):not(:disabled, [aria-disabled="true"]) {
   background-color: transparent;
-  border-color: transparent;
-  color: var(--palm-color-text-primary);
 }
 .palm-ui-button[data-effect="volt"].palm-ui-button--icon { border-radius: var(--palm-radius-full); }
 .palm-ui-button[data-effect="volt"]::before {
   background: transparent;
   box-shadow: inset 0 0 0 calc(var(--palm-control-height-lg) * var(--palm-ui-effect-rest)) var(--palm-ui-effect-volt-fill);
+  opacity: var(--palm-ui-effect-volt-opacity);
   transform: scale(var(--palm-ui-effect-volt-scale));
-  transition: box-shadow var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
+  transition: box-shadow var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), opacity var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
 }
 .palm-ui-button[data-effect="volt"]:disabled::before, .palm-ui-button[data-effect="volt"][aria-disabled="true"]::before { content: none; }
 
@@ -168,6 +184,8 @@
   border: var(--palm-control-indicator-width) solid var(--palm-ui-effect-edge);
 }
 .palm-ui-button[data-effect="volt"]::after {
+  inset: calc(-1 * var(--palm-control-border-width));
+  border-color: currentColor;
   opacity: var(--palm-ui-effect-progress);
   transform: scale(var(--palm-ui-effect-volt-scale));
   transition: opacity var(--palm-ui-effect-duration) var(--palm-ui-effect-easing), transform var(--palm-ui-effect-duration) var(--palm-ui-effect-easing);
