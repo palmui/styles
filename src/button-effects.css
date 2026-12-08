@@ -43,6 +43,11 @@
   --palm-ui-effect-ring: palm-ui-button-ring;
 }
 @media (hover: hover) {
+  /* The base text button underlines on hover. Named effects supply their
+     own feedback, including directional underlines on the label. */
+  .palm-ui-button--text[data-effect]:not([data-effect="none"], :disabled, [aria-disabled="true"]):hover {
+    text-decoration: none;
+  }
   .palm-ui-button[data-effect]:not(:disabled, [aria-disabled="true"]):hover {
     --palm-ui-effect-progress: 1;
     --palm-ui-effect-pulse: palm-ui-button-pulse;
