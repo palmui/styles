@@ -48,15 +48,18 @@ async function snapshot(page,fraction) {
     const label=button.querySelector('.palm-ui-button__label')
     const flush=()=>{getComputedStyle(button).backgroundColor;getComputedStyle(button,'::before').clipPath;getComputedStyle(button,'::after').opacity;if(label)getComputedStyle(label,'::after').transform}
     flush()
-    const animations=button.getAnimations({subtree:true}).filter(animation=>Number.isFinite(animation.effect?.getComputedTiming().endTime))
+    // Include infinite animations in the census. Only seek finite effects.
+    // Otherwise an accidental infinite decorative loop looks like no motion.
+    const animations=button.getAnimations({subtree:true})
+    const finite=animations.filter(animation=>Number.isFinite(animation.effect?.getComputedTiming().endTime))
     const names=animations.map(animation=>animation instanceof CSSTransition?animation.transitionProperty:animation instanceof CSSAnimation?animation.animationName:'web-animation')
     if(typeof fraction==='number'){
-      for(const animation of animations){animation.pause();animation.currentTime=animation.effect.getComputedTiming().endTime*fraction}
+      for(const animation of finite){animation.pause();animation.currentTime=animation.effect.getComputedTiming().endTime*fraction}
       flush()
     }
     const pick=(element,pseudo)=>{const s=getComputedStyle(element,pseudo);return {background:s.backgroundColor,color:s.color,border:s.borderTopColor,shadow:s.boxShadow,transform:s.transform,clip:s.clipPath,opacity:s.opacity,scale:s.scale,content:s.content,display:s.display,origin:s.transformOrigin}}
     const s=getComputedStyle(button),r=button.getBoundingClientRect()
-    return {progress:s.getPropertyValue('--palm-ui-effect-progress').trim(),body:pick(button),before:pick(button,'::before'),after:pick(button,'::after'),label:label?pick(label,'::after'):null,animations:names,focus:s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=2,rect:{x:r.x,y:r.y,width:r.width,height:r.height},overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}
+    return {progress:s.getPropertyValue('--palm-ui-effect-progress').trim(),body:pick(button),before:pick(button,'::before'),after:pick(button,'::after'),label:label?pick(label,'::after'):null,animations:names,finite:finite.length,hover:button.matches(':hover'),keyboardFocus:button.matches(':focus-visible'),focus:s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=2,rect:{x:r.x,y:r.y,width:r.width,height:r.height},overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}
   },fraction)
 }
 async function finish(page){
@@ -117,7 +120,9 @@ test('every Button and IconButton effect: hover frames, release, re-entry and di
         await control.hover()
         const frame=await snapshot(page,.3)
         assertProgress(entry.effect,frame,1,name)
-        assert.ok(frame.animations.length>0,name+' must start a transition or animation')
+        assert.equal(frame.hover,true,name+' real pointer hover')
+        assert.ok(frame.finite>0,name+' must start a finite transition or animation')
+        assert.equal(frame.animations.length,frame.finite,name+' no infinite decorative animation')
         assertChange(entry.effect,rest,frame,name)
         await finish(page)
         const end=await snapshot(page)
@@ -132,7 +137,11 @@ test('every Button and IconButton effect: hover frames, release, re-entry and di
         assert.deepEqual(signature(left),signature(rest),name+' returns to exact resting CSS')
         for(const attribute of ['disabled','aria-disabled']){
           await control.hover()
-          await snapshot(page,.25)
+          const reentry=await snapshot(page,.25)
+          assert.equal(reentry.hover,true,name+' re-entered')
+          assertProgress(entry.effect,reentry,1,name+' '+attribute+' positive control')
+          assert.ok(reentry.finite>0,name+' '+attribute+' active motion before cancellation')
+          assertChange(entry.effect,rest,reentry,name+' '+attribute+' re-entry')
           await control.evaluate((el,attribute)=>el.setAttribute(attribute,attribute==='disabled'?'':'true'),attribute)
           const disabled=await snapshot(page)
           assertProgress(entry.effect,disabled,0,name+' '+attribute)
@@ -147,6 +156,7 @@ test('every Button and IconButton effect: hover frames, release, re-entry and di
         await page.keyboard.press('Tab')
         const focused=await snapshot(page,.3)
         assert.equal(await control.evaluate(el=>el===document.activeElement),true)
+        assert.equal(focused.keyboardFocus,true,name+' keyboard modality')
         assert.equal(focused.focus,true,name+' visible keyboard focus')
         assertProgress(entry.effect,focused,1,name+' keyboard')
         await finish(page)
@@ -234,6 +244,7 @@ test('touch, forced colors and loading retain native accessibility without stick
     await configure(page,{effect,icon:false})
     await page.locator('#outside').focus();await page.keyboard.press('Tab')
     const state=await snapshot(page)
+    assert.equal(state.keyboardFocus,true,effect+' forced-color keyboard modality')
     assert.equal(state.focus,true,effect+' forced-color focus')
     assert.equal(state.animations.length,0,effect+' forced-color reduced motion')
   }
@@ -243,7 +254,32 @@ test('touch, forced colors and loading retain native accessibility without stick
     el.disabled=true;el.setAttribute('aria-busy','true')
     const loader=document.createElement('span');loader.className='palm-ui-button__loader';el.append(loader)
   })
-  assert.equal(await page.locator('#control').evaluate(el=>getComputedStyle(el.querySelector('.palm-ui-button__loader')).animationName),'palm-ui-spin')
+  const loader=page.locator('#control .palm-ui-button__loader')
+  assert.equal(await loader.evaluate(el=>getComputedStyle(el).animationName),'palm-ui-spin')
+  assert.equal(await loader.evaluate(el=>el.getAnimations().some(animation=>animation instanceof CSSAnimation&&animation.animationName==='palm-ui-spin'&&animation.effect.getComputedTiming().endTime===Infinity)),true)
   await page.emulateMedia({reducedMotion:'reduce'})
-  assert.equal(await page.locator('#control').evaluate(el=>getComputedStyle(el.querySelector('.palm-ui-button__loader')).animationName),'none')
+  assert.equal(await loader.evaluate(el=>getComputedStyle(el).animationName),'none')
+  assert.equal(await loader.evaluate(el=>el.getAnimations().length),0)
+})
+
+test('shared base styles are opt-in and do not reset caller-owned native elements',{timeout:30000},async t=>{
+  const browser=await chromium.launch()
+  t.after(()=>browser.close())
+  const page=await browser.newPage()
+  await page.setContent('<!doctype html><meta charset="utf-8"><style>'+tokens+'</style><style id="palm-styles"></style><section id="outside"><h2>Outside</h2><p>Text</p><button>Button</button><input value="Input"><div>Box</div></section><section id="inside" class="palm-ui"><h2>Inside</h2><p>Text</p><button>Button</button><input value="Input"><div>Box</div></section>')
+  const read=()=>page.evaluate(()=>{
+    const properties=['boxSizing','fontFamily','fontSize','lineHeight','marginBlockStart','marginBlockEnd','paddingInlineStart','backgroundColor','color']
+    const sample=selector=>[document.querySelector(selector),...document.querySelectorAll(selector+' > *')].map(node=>{
+      const s=getComputedStyle(node)
+      return properties.map(key=>s[key])
+    })
+    return {outside:sample('#outside'),inside:sample('#inside'),body:properties.map(key=>getComputedStyle(document.body)[key])}
+  })
+  const before=await read()
+  await page.evaluate(css=>{document.getElementById('palm-styles').textContent=css},styles)
+  const after=await read()
+  assert.deepEqual(after.outside,before.outside)
+  assert.deepEqual(after.body,before.body)
+  assert.notDeepEqual(after.inside,before.inside)
+  assert.ok(after.inside.every(row=>row[0]==='border-box'))
 })
