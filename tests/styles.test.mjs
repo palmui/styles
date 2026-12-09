@@ -2,15 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { modules } from '../scripts/build.mjs';
+// This is the documented consumer entry-point contract. Do not import the
+// build script: it writes dist and can hide broken or missing build output.
+const modules = ['base','tones','link','button','button-effects','field','selection','surface','avatar','breadcrumb','progress','profile-card'];
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const css = read('dist/index.css');
 test('all individual CSS modules are exposed and aggregate without duplication', () => {
   const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.name, '@palmui/styles');
+  assert.equal(pkg.style, './dist/index.css');
+  assert.equal(pkg.exports['.'], './dist/index.css');
+  const cssExports = Object.keys(pkg.exports).filter(key => key.endsWith('.css')).sort();
+  assert.deepEqual(cssExports, ['index', ...modules].map(name => './' + name + '.css').sort());
   for (const name of modules) {
+    const artifact = read('dist/' + name + '.css');
     assert.equal(pkg.exports['./' + name + '.css'], './dist/' + name + '.css');
-    assert.equal(read('dist/' + name + '.css'), read('src/' + name + '.css'));
+    assert.equal(import.meta.resolve(pkg.name + '/' + name + '.css'), new URL('../dist/' + name + '.css', import.meta.url).href);
+    assert.ok(artifact.trim().length > 0, name + ' has CSS');
+    assert.equal(artifact, read('src/' + name + '.css'));
   }
+  assert.equal(import.meta.resolve(pkg.name), new URL('../dist/index.css', import.meta.url).href);
+  assert.equal(import.meta.resolve(pkg.name + '/index.css'), new URL('../dist/index.css', import.meta.url).href);
   assert.equal(css, modules.map(name => read('src/' + name + '.css')).join('\n'));
 });
 test('base is opt-in and does not apply global html/body rules', () => {
