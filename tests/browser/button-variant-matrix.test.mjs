@@ -20,7 +20,10 @@ const combinations = [
 // Check settled endpoints and both possible underlying colors of a moving
 // fill: clipped/partly opaque layers must not compromise the foreground.
 test('every supported Button and IconButton effect preserves variant identity and text contrast in every theme', {timeout:420000}, async t=>{
+  assert.deepEqual(themes,['midnight','graphite','ember','slate','carbon','smoke','porcelain','paper'])
+  assert.deepEqual(appearances,['primary','secondary','outline','ghost','danger','white','accent','green','yellow','red','blue'])
   assert.equal(combinations.length,406)
+  assert.equal(new Set(combinations.map(({appearance,effect,icon})=>[appearance,effect,icon].join('|'))).size,406)
   const browser=await chromium.launch()
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:1280,height:850},reducedMotion:'reduce'})
@@ -54,7 +57,12 @@ test('every supported Button and IconButton effect preserves variant identity an
           }))
           const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
           const rgba=value=>{
-            ctx.clearRect(0,0,1,1);ctx.fillStyle='rgba(0,0,0,0)';ctx.fillStyle=value;ctx.fillRect(0,0,1,1)
+            // Canvas silently ignores unsupported color assignments. A
+            // transparent default can make two invalid colors compare equal.
+            ctx.fillStyle='#010203';ctx.fillStyle=value;const first=ctx.fillStyle
+            ctx.fillStyle='#040506';ctx.fillStyle=value;const second=ctx.fillStyle
+            if(!value||first!==second)throw Error('Unresolved color: '+value)
+            ctx.clearRect(0,0,1,1);ctx.fillRect(0,0,1,1)
             return Array.from(ctx.getImageData(0,0,1,1).data)
           }
           const over=(top,bottom,opacity=1)=>{
@@ -75,36 +83,39 @@ test('every supported Button and IconButton effect preserves variant identity an
             const expectedForeground=token(tone?'--palm-tone-on':appearance==='primary'?'--palm-button-primary-foreground':appearance==='secondary'?'--palm-button-secondary-foreground':appearance==='danger'?'--palm-button-danger-foreground':appearance==='text'?'--palm-color-accent-text':appearance==='ghost'&&!hover?'--palm-button-ghost-foreground':'--palm-color-text-primary')
             const expectedBackground=tone?token('--palm-tone-fill'):appearance==='primary'?token('--palm-button-primary-background'):appearance==='secondary'?token('--palm-button-secondary-background'):appearance==='danger'?token('--palm-button-danger-background'):[0,0,0,0]
             const expectedBorder=appearance==='secondary'?token('--palm-button-secondary-border'):appearance==='outline'?token('--palm-button-outline-border'):[0,0,0,0]
-            const foreground=rgba(css.color),background=rgba(css.backgroundColor),border=rgba(css.borderTopColor)
+            const content=button.querySelector('.palm-ui-button__icon,.palm-ui-button__label')??button.querySelector('.palm-ui-button__content')
+            const foreground=rgba(getComputedStyle(content).color),background=rgba(css.backgroundColor),border=rgba(css.borderTopColor)
             const contrastValues=[]
             const layer=entry.effect.startsWith('fill-')||['scale-fill','radial-fill'].includes(entry.effect)
             for(const surface of surfaces){
               const parent=token(surface),base=over(background,parent)
-              contrastValues.push(contrast(foreground,base))
+              if(parent[3]!==255)throw Error('Contrast surface must be opaque: '+surface)
+              const textContrast=backdrop=>contrast(over(foreground,backdrop),backdrop)
+              contrastValues.push(textContrast(base))
               if(layer&&before.content!=='none'){
                 // Test the fully opaque layer as well as the actual settled
                 // opacity, since a clipping edge can cross the text.
                 const overlay=rgba(before.backgroundColor)
                 if(hover){
-                  contrastValues.push(contrast(foreground,over(overlay,base,Number(before.opacity))))
-                  contrastValues.push(contrast(foreground,over(overlay,base)))
+                  contrastValues.push(textContrast(over(overlay,base,Number(before.opacity))))
+                  contrastValues.push(textContrast(over(overlay,base)))
                 }
               }
               if(entry.effect==='inset-to-outline'&&(tone||['primary','secondary','danger'].includes(appearance))){
                 // The receding inset surface and its destination are both
                 // behind the unchanged semantic foreground.
-                contrastValues.push(contrast(foreground,over(expectedBackground,parent)))
+                contrastValues.push(textContrast(over(expectedBackground,parent)))
               }
             }
             const rect=button.getBoundingClientRect()
             return {x:rect.x+rect.width/2,y:rect.y+rect.height/2,width:rect.width,height:rect.height,
-              foreground:equal(foreground,expectedForeground),background:equal(background,expectedBackground),
+              foreground:equal(foreground,expectedForeground)&&equal(rgba(css.color),expectedForeground),background:equal(background,expectedBackground),
               border:equal(border,expectedBorder),borderWidth:css.borderTopWidth,
               contrast:Math.min(...contrastValues),hover:button.matches(':hover'),
               progress:css.getPropertyValue('--palm-ui-effect-progress').trim(),
               outlineMatches:equal(rgba(after.borderTopColor),foreground),
               insetRestTransparent:Number(before.opacity)===0,
-              decoration:css.textDecorationLine,
+              decoration:css.textDecorationLine,visible:rect.width>0&&rect.height>0&&css.visibility==='visible'&&Number(css.opacity)===1&&Number(getComputedStyle(content).opacity)===1,
               edge:tone&&entry.effect!=='none'?equal(token('--palm-ui-effect-edge'),token(appearance==='white'?'--palm-color-text-primary':'--palm-tone-text')):true,
               motion:button.getAnimations({subtree:true}).length}
           }
@@ -113,6 +124,8 @@ test('every supported Button and IconButton effect preserves variant identity an
         for(const [index,entry] of batch.entries()){
           const label=theme+' '+(entry.icon?'IconButton ':'Button ')+entry.appearance+' '+entry.effect
           const rest=resting[index]
+          assert.ok(rest.visible,label+' visible content')
+          assert.equal(rest.hover,false,label+' genuine resting state')
           assert.ok(rest.foreground,label+' resting semantic foreground')
           assert.ok(rest.background,label+' resting semantic background')
           assert.ok(rest.border,label+' resting semantic border')
@@ -123,6 +136,7 @@ test('every supported Button and IconButton effect preserves variant identity an
           await page.mouse.move(rest.x,rest.y)
           const hover=await page.evaluate(index=>window.inspectVariant(index,true),index)
           assert.ok(hover.hover,label+' real pointer hover')
+          assert.ok(hover.visible,label+' visible hovered content')
           assert.ok(hover.foreground,label+' hover semantic foreground')
           assert.ok(hover.border,label+' preserves base border')
           assert.ok(hover.edge,label+' hover tone-aware effect color')
