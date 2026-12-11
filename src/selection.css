@@ -104,7 +104,7 @@
   transition: transform var(--palm-motion-duration-normal) var(--palm-motion-easing-standard); }
 .palm-ui-switch__input:checked { background: var(--palm-switch-active-track); border-color: var(--palm-switch-active-track); }
 .palm-ui-switch__input:checked::before { transform: translateX(17px); background: var(--palm-switch-active-mark); }
-[dir="rtl"] .palm-ui-switch__input:checked::before { transform: translateX(-17px); }
+.palm-ui-switch__input:dir(rtl):checked::before { transform: translateX(-17px); }
 .palm-ui-switch__input:focus-visible, .palm-ui-choice input:focus-visible { outline: 2px solid var(--palm-color-focus); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .palm-ui-switch__input, .palm-ui-switch__input::before { transition: none; } }
 @media (forced-colors: active) {
