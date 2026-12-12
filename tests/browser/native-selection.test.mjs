@@ -160,3 +160,100 @@ test('native radio indicator follows keyboard group selection, label and form re
     assert.deepEqual(await page.evaluate(() => window.changes), ['push', 'email', 'push'], theme + ': native changes only')
   }
 })
+
+async function systemColors(page) {
+  assert.equal(await page.evaluate(() => matchMedia('(forced-colors: active)').matches), true, 'forced colors is active')
+  // Resolve system colors in this engine and mode, independently of Palm UI.
+  return page.evaluate(() => Object.fromEntries(['Canvas', 'CanvasText', 'Highlight', 'HighlightText'].map(name => {
+    const probe = document.createElement('span')
+    probe.style.forcedColorAdjust = 'none'
+    probe.style.color = name
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return [name, color]
+  })))
+}
+
+for (const variant of ['outline', 'bounce']) {
+  test('forced colors keep native ' + variant + ' checkbox marks and focus visible', async t => {
+    const browser = await launchBrowser()
+    t.after(() => browser.close())
+    for (const [theme, colorScheme] of [['midnight', 'dark'], ['paper', 'light']]) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 }, forcedColors: 'active', colorScheme, reducedMotion: 'reduce' })
+      try {
+        for (const mixed of [false, true]) {
+          await open(page, theme, checkbox(variant, { mixed }))
+          const system = await systemColors(page)
+          const control = page.getByRole('checkbox', { name: 'Include option' })
+          const context = theme + '/' + variant + '/' + (mixed ? 'mixed' : 'checked')
+          const appearance = () => control.evaluate(el => {
+            const input = getComputedStyle(el), mark = getComputedStyle(el.nextElementSibling)
+            const cover = el.parentElement.querySelector('.palm-ui-checkbox__cover')
+            return { border: input.borderTopColor, background: input.backgroundColor, outline: input.outlineStyle, outlineWidth: parseFloat(input.outlineWidth), outlineColor: input.outlineColor, stroke: mark.stroke, coverBorder: cover ? getComputedStyle(cover).borderTopColor : null, coverBackground: cover ? getComputedStyle(cover).backgroundColor : null }
+          })
+          const rest = await appearance()
+          if (variant === 'outline') assert.equal(rest.border, system.CanvasText, context + ': unchecked boundary')
+          else {
+            assert.equal(rest.coverBorder, system.CanvasText, context + ': unchecked cover boundary')
+            assert.equal(rest.coverBackground, system.Canvas, context + ': unchecked cover background')
+          }
+          await page.locator('#before').focus()
+          await page.keyboard.press('Tab')
+          assert.equal(await control.evaluate(el => el === document.activeElement), true, context + ': native focus')
+          if (mixed) await control.evaluate(el => { el.indeterminate = true })
+          else await page.keyboard.press('Space')
+          const active = await appearance(), state = await checkboxState(control)
+          assert.equal(active.outline, 'solid', context + ': focus visible')
+          assert.ok(active.outlineWidth > 0, context + ': focus width')
+          assert.equal(active.outlineColor, system.Highlight, context + ': focus color')
+          if (variant === 'outline') {
+            assert.equal(active.border, system.Highlight, context + ': active boundary')
+            assert.equal(active.stroke, system.Highlight, context + ': active mark color')
+          } else {
+            assert.equal(active.background, system.Highlight, context + ': active fill')
+            assert.equal(active.stroke, system.HighlightText, context + ': mark on active fill')
+          }
+          if (mixed) {
+            assert.equal(state.mixed, true)
+            assert.equal(state.opacity, 1, context + ': visible mixed mark')
+            if (variant === 'bounce') assert.equal(Number(state.cover), 0, context + ': mixed cover clears')
+          } else assertChecked(state, variant, true, context)
+          assert.equal(state.motion, 0)
+        }
+      } finally { await page.close() }
+    }
+  })
+}
+
+test('forced colors preserve radio selection and keyboard focus with system colors', async t => {
+  const browser = await launchBrowser()
+  t.after(() => browser.close())
+  for (const [theme, colorScheme] of [['midnight', 'dark'], ['paper', 'light']]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, forcedColors: 'active', colorScheme, reducedMotion: 'reduce' })
+    try {
+      await open(page, theme, radio('email', true) + radio('push'))
+      const system = await systemColors(page)
+      const appearance = id => page.locator('#' + id).evaluate(el => {
+        const indicator = el.nextElementSibling, s = getComputedStyle(indicator), dot = getComputedStyle(indicator.firstElementChild)
+        return { checked: el.checked, border: s.borderTopColor, background: s.backgroundColor, outline: s.outlineStyle, outlineColor: s.outlineColor, outlineWidth: parseFloat(s.outlineWidth), dot: dot.backgroundColor, dotOpacity: Number(dot.opacity) }
+      })
+      const selected = await appearance('email'), unselected = await appearance('push')
+      assert.equal(selected.checked, true)
+      assert.equal(selected.border, system.Highlight, theme + ': selected boundary')
+      assert.equal(selected.background, system.Canvas, theme + ': selected surface')
+      assert.equal(selected.dot, system.Highlight, theme + ': selected dot color')
+      assert.equal(selected.dotOpacity, 1, theme + ': selected dot visible')
+      assert.equal(unselected.checked, false)
+      assert.equal(unselected.border, system.CanvasText, theme + ': unselected boundary')
+      assert.equal(unselected.dotOpacity, 0, theme + ': unselected dot hidden')
+      await page.locator('#before').focus()
+      await page.keyboard.press('Tab')
+      assert.equal(await page.locator('#email').evaluate(el => el === document.activeElement), true)
+      const focused = await appearance('email')
+      assert.equal(focused.outline, 'solid', theme + ': native focus outline')
+      assert.ok(focused.outlineWidth > 0)
+      assert.equal(focused.outlineColor, system.Highlight, theme + ': system focus color')
+    } finally { await page.close() }
+  }
+})
