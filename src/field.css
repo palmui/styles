@@ -133,6 +133,11 @@
 .palm-ui-input:is([aria-invalid="true"], [aria-invalid="grammar"], [aria-invalid="spelling"]),
 .palm-ui-select:is([aria-invalid="true"], [aria-invalid="grammar"], [aria-invalid="spelling"]),
 .palm-ui-textarea:is([aria-invalid="true"], [aria-invalid="grammar"], [aria-invalid="spelling"]) { border-color: var(--palm-field-invalid); }
+/* Keep the error border and the keyboard focus cue visible at the same time. */
+:is(.palm-ui-input, .palm-ui-select, .palm-ui-textarea):focus-visible:where([aria-invalid="true"], [aria-invalid="grammar"], [aria-invalid="spelling"]) {
+  outline: var(--palm-control-indicator-width) solid var(--palm-color-focus);
+  outline-offset: var(--palm-space-1);
+}
 .palm-ui-input-wrap { position: relative; display: flex; align-items: center; width: 100%; }
 /* A stable, layout-neutral root keeps the same native input when adornments change. */
 .palm-ui-input-shell { display: contents; }
