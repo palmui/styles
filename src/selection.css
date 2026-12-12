@@ -29,7 +29,8 @@
 }
 .palm-ui-radio__input:checked + .palm-ui-radio__indicator { border-color: var(--palm-ui-radio-accent); }
 .palm-ui-radio__input:checked + .palm-ui-radio__indicator > .palm-ui-radio__dot { opacity: 1; }
-.palm-ui-radio__input:focus-visible + .palm-ui-radio__indicator {
+/* Native radio arrow navigation can move focus without matching :focus-visible. */
+.palm-ui-radio__input:focus + .palm-ui-radio__indicator {
   outline: var(--palm-control-indicator-width) solid var(--palm-color-focus); outline-offset: var(--palm-space-1);
 }
 .palm-ui-radio__label { overflow-wrap: anywhere; }
@@ -40,7 +41,7 @@
 @media (forced-colors: active) {
   .palm-ui-radio { --palm-ui-radio-accent: Highlight; }
   .palm-ui-radio__indicator { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
-  .palm-ui-radio__input:focus-visible + .palm-ui-radio__indicator { outline-color: Highlight; }
+  .palm-ui-radio__input:focus + .palm-ui-radio__indicator { outline-color: Highlight; }
 }
 
 .palm-ui-checkbox {

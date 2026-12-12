@@ -118,7 +118,7 @@ async function radioState(control) {
   return control.evaluate(el => {
     const indicator = el.nextElementSibling
     const s = getComputedStyle(indicator)
-    return { checked: el.checked, focus: el.matches(':focus-visible'), outline: s.outlineStyle, outlineWidth: parseFloat(s.outlineWidth), dot: Number(getComputedStyle(indicator.firstElementChild).opacity), dotWidth: parseFloat(getComputedStyle(indicator.firstElementChild).width) }
+    return { checked: el.checked, focus: el === document.activeElement, outline: s.outlineStyle, outlineWidth: parseFloat(s.outlineWidth), dot: Number(getComputedStyle(indicator.firstElementChild).opacity), dotWidth: parseFloat(getComputedStyle(indicator.firstElementChild).width) }
   })
 }
 
@@ -141,14 +141,24 @@ test('native radio indicator follows keyboard group selection, label and form re
     await assertSelection('email')
     await page.locator('#before').focus()
     await page.keyboard.press('Tab')
-    const focus = await radioState(email)
-    assert.equal(focus.focus, true)
-    assert.equal(focus.outline, 'solid')
-    assert.ok(focus.outlineWidth > 0)
-    await page.keyboard.press('ArrowRight')
-    await assertSelection('push')
-    assert.equal((await radioState(push)).focus, true)
-    assert.equal((await radioState(push)).outline, 'solid')
+    const assertFocus = async (control, previous) => {
+      const state = await radioState(control)
+      assert.equal(state.focus, true, theme + ': native focus owner')
+      assert.equal(state.outline, 'solid', theme + ': visible focus outline')
+      assert.ok(state.outlineWidth > 0, theme + ': nonzero focus outline')
+      assert.equal((await radioState(previous)).outline, 'none', theme + ': previous radio has no stale outline')
+    }
+    await assertFocus(email, push)
+    // WebKit can move actual keyboard focus without matching :focus-visible.
+    // Verify the visible cue and actual owner, not that browser heuristic.
+    for (const [key, name, control, previous] of [['ArrowRight', 'push', push, email], ['ArrowLeft', 'email', email, push], ['ArrowRight', 'push', push, email]]) {
+      await page.keyboard.press(key)
+      await assertSelection(name)
+      await assertFocus(control, previous)
+    }
+    await page.keyboard.press('Tab')
+    assert.equal(await page.locator('#after').evaluate(el => el === document.activeElement), true, theme + ': keyboard can leave group')
+    assert.equal((await radioState(push)).outline, 'none', theme + ': focus outline clears on leaving group')
     await clickDisabledLabel(page, page.locator('label').filter({ has: disabled }).locator('.palm-ui-radio__label'))
     await assertSelection('push')
     await page.locator('label').filter({ has: email }).locator('.palm-ui-radio__label').click()
@@ -157,7 +167,7 @@ test('native radio indicator follows keyboard group selection, label and form re
     await assertSelection('push')
     await page.locator('#form').evaluate(form => form.reset())
     await assertSelection('email')
-    assert.deepEqual(await page.evaluate(() => window.changes), ['push', 'email', 'push'], theme + ': native changes only')
+    assert.deepEqual(await page.evaluate(() => window.changes), ['push', 'email', 'push', 'email', 'push'], theme + ': native changes only')
   }
 })
 
@@ -254,6 +264,17 @@ test('forced colors preserve radio selection and keyboard focus with system colo
       assert.equal(focused.outline, 'solid', theme + ': native focus outline')
       assert.ok(focused.outlineWidth > 0)
       assert.equal(focused.outlineColor, system.Highlight, theme + ': system focus color')
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await page.locator('#push').evaluate(el => el === document.activeElement), true, theme + ': focus follows keyboard selection')
+      const next = await appearance('push'), previous = await appearance('email')
+      assert.equal(next.checked, true)
+      assert.equal(next.dotOpacity, 1)
+      assert.equal(next.dot, system.Highlight)
+      assert.equal(next.outline, 'solid', theme + ': focus remains visible after arrow navigation')
+      assert.ok(next.outlineWidth > 0)
+      assert.equal(next.outlineColor, system.Highlight, theme + ': moved system focus color')
+      assert.equal(previous.checked, false)
+      assert.equal(previous.outline, 'none', theme + ': previous outline clears')
     } finally { await page.close() }
   }
 })
