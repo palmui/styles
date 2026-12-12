@@ -9,7 +9,7 @@ const tokens = readFileSync(process.env.PALM_TOKENS_CSS || require.resolve('@pal
 const styles = readFileSync(new URL('../../dist/index.css', import.meta.url), 'utf8')
 import { themes, effects, cases, appearances, sizes, isUnderline } from './button-cases.mjs'
 const moving = {'soft-shadow-lift':[0,-2],'hard-shadow-lift':[-3,-3],'shadow-press':[4,4],'shadow-slide':[3,-3]}
-const fixture = '<!doctype html><meta charset="utf-8"><style>'+tokens+'\n'+styles+'\nhtml,body{margin:0;}body{min-height:100vh;}.test-stage{height:100vh;display:grid;place-items:center;}#outside{position:absolute;top:8px;left:8px;}</style><main class="palm-ui test-stage"><button id="outside">Outside</button><button id="control" type="button"></button></main>'
+const fixture = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+tokens+'\n'+styles+'\nhtml,body{margin:0;}body{min-height:100vh;}.test-stage{height:100vh;display:grid;place-items:center;}#outside{position:absolute;top:8px;left:8px;}</style><main class="palm-ui test-stage"><button id="outside">Outside</button><button id="control" type="button"></button></main>'
 
 async function open(page) {
   await page.setContent(fixture)
@@ -224,6 +224,11 @@ test('touch, forced colors and loading retain native accessibility without stick
   await t.test('emulated touch activation and disabled state',async sub=>{
     const touch=await browser.newPage({viewport:{width:390,height:844},...(engine==='firefox'?{}:{isMobile:true}),hasTouch:true,reducedMotion:'reduce'})
     await open(touch)
+    // The test uses viewport-space touch coordinates. A mobile layout viewport
+    // without the device-width meta can be scaled differently in WebKit.
+    const viewport=await touch.evaluate(()=>({width:innerWidth,scale:visualViewport.scale}))
+    assert.equal(viewport.width,390,'touch fixture uses the device-width viewport')
+    assert.ok(Math.abs(viewport.scale-1)<0.001,'touch fixture is not page-scaled')
     const noHover=await touch.evaluate(()=>!matchMedia('(hover: hover)').matches)
     if(engine==='chromium')assert.equal(noHover,true,'Chromium must emulate non-hover touch')
     if(!noHover){
@@ -234,6 +239,7 @@ test('touch, forced colors and loading retain native accessibility without stick
       await configure(touch,{...entry,theme:'paper'})
       const button=touch.locator('#control'),r=await button.boundingBox()
       const before=await touch.evaluate(()=>window.activations)
+      assert.equal(await touch.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('button')?.id,[r.x+r.width/2,r.y+r.height/2]),'control',entry.effect+' touch target')
       await touch.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
       assert.equal(await touch.evaluate(()=>window.activations),before+1,entry.effect+' touch activation')
       // Touch focus is not keyboard focus. Explicit blur also verifies that no
