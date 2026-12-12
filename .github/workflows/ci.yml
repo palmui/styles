@@ -74,6 +74,11 @@ jobs:
       - run: npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
       - run: npx playwright --version
       - run: npx playwright install --with-deps "${{ matrix.engine }}"
+      - name: Diagnose native radio focus delivery
+        run: node tests/browser/radio-focus-diagnostic.mjs
+        env:
+          PALM_BROWSER: ${{ matrix.engine }}
+          PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
       - run: npm run test:browser
         env:
           PALM_BROWSER: ${{ matrix.engine }}
