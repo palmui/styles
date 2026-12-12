@@ -1,0 +1,162 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { launchBrowser } from './browser-engine.mjs'
+import { themes } from './button-cases.mjs'
+
+const require = createRequire(import.meta.url)
+const tokens = readFileSync(process.env.PALM_TOKENS_CSS || require.resolve('@palmui/tokens/palm.css'), 'utf8')
+const styles = readFileSync(new URL('../../dist/index.css', import.meta.url), 'utf8')
+
+// The markup follows the existing native examples and Vue primitive structure.
+function checkbox(variant, { disabled = false, mixed = false } = {}) {
+  const mark = mixed ? ' palm-ui-checkbox__mixed' : variant === 'bounce' ? ' palm-ui-checkbox__tick' : ''
+  const path = mixed ? 'M6 10.5h9' : variant === 'bounce' ? 'm5.5 10.5 3.4 3.4 6.6-6.8' : 'M5,10.75 L8.5,14.25 L19.4,2.3 C18.8333333,1.43333333 18.0333333,1 17,1 L4,1 C2.35,1 1,2.35 1,4 L1,17 C1,18.65 2.35,20 4,20 L17,20 C18.65,20 20,18.65 20,17 L20,7.99769186'
+  return `<label class="palm-ui-checkbox" data-variant="${variant}"><span class="palm-ui-checkbox__box"><input type="checkbox" class="palm-ui-checkbox__input" name="choice" value="yes" ${disabled ? 'disabled' : ''}><svg viewBox="0 0 21 21" class="palm-ui-checkbox__mark${mark}" aria-hidden="true" focusable="false"><path d="${path}"/></svg>${variant === 'bounce' ? '<span class="palm-ui-checkbox__cover" aria-hidden="true"></span>' : ''}</span><span class="palm-ui-checkbox__label">Include option</span></label>`
+}
+function radio(id, checked = false, disabled = false) {
+  return `<label class="palm-ui-radio"><input id="${id}" type="radio" class="palm-ui-radio__input" name="channel" value="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><span class="palm-ui-radio__indicator" aria-hidden="true"><span class="palm-ui-radio__dot"></span></span><span class="palm-ui-radio__label">${id}</span></label>`
+}
+async function open(page, theme, content, direction = 'ltr') {
+  await page.setContent('<!doctype html><meta charset="utf-8"><html data-palm-theme="' + theme + '" dir="' + direction + '"><style>' + tokens + '\n' + styles + '</style><main class="palm-ui"><form id="form"><button id="before" type="button">Before</button><div style="padding:16px;display:grid;gap:12px;max-width:320px">' + content + '</div><button id="after" type="button">After</button></form></main>')
+  await page.evaluate(() => {
+    window.changes = []
+    document.querySelector('#form').addEventListener('change', event => window.changes.push(event.target.value))
+  })
+}
+// Click the visible label coordinates rather than asking Playwright to activate
+// a disabled associated control. The browser, not the runner, must reject it.
+async function clickDisabledLabel(page, label) {
+  await label.scrollIntoViewIfNeeded()
+  const rect = await label.boundingBox()
+  assert.ok(rect && rect.width > 0 && rect.height > 0, 'disabled label remains visible')
+  await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2)
+}
+async function checkboxState(control) {
+  return control.evaluate(el => {
+    const svg = el.nextElementSibling
+    const mark = getComputedStyle(svg)
+    const path = svg.querySelector('path')
+    const checkStroke = path.isPointInStroke(new DOMPoint(6.75, 12.5))
+    const cover = el.parentElement.querySelector('.palm-ui-checkbox__cover')
+    const input = getComputedStyle(el)
+    return { checked: el.checked, mixed: el.indeterminate, disabled: el.disabled, focus: el.matches(':focus-visible'), outline: input.outlineStyle, outlineWidth: parseFloat(input.outlineWidth), checkStroke, scale: mark.scale, opacity: Number(mark.opacity), cover: cover ? getComputedStyle(cover).scale : null, motion: el.parentElement.getAnimations({ subtree: true }).length }
+  })
+}
+function assertChecked(state, variant, checked, context) {
+  assert.equal(state.checked, checked, context + ': native state')
+  if (variant === 'bounce') {
+    assert.equal(Number(state.scale), checked ? 1 : 0, context + ': tick scale')
+    assert.equal(Number(state.cover), checked ? 0 : 1, context + ': cover scale')
+  } else {
+    // A point on the first diagonal of the native outline check must be
+    // painted only when checked (SVG's native stroke hit test respects dashes).
+    assert.equal(state.checkStroke, checked, context + ': visible check stroke')
+  }
+  assert.equal(state.motion, 0, context + ': reduced motion')
+}
+
+for (const variant of ['outline', 'bounce']) {
+  test('native checkbox ' + variant + ' reflects keyboard, label, reset and disabled state', async t => {
+    const browser = await launchBrowser()
+    t.after(() => browser.close())
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+    for (const theme of themes) {
+      await open(page, theme, checkbox(variant))
+      const control = page.getByRole('checkbox', { name: 'Include option' })
+      const context = theme + '/' + variant
+      assertChecked(await checkboxState(control), variant, false, context + ' initially')
+      await page.locator('#before').focus()
+      await page.keyboard.press('Tab')
+      const focused = await checkboxState(control)
+      assert.equal(focused.focus, true, context + ': keyboard focus')
+      assert.equal(focused.outline, 'solid', context + ': focus visible')
+      assert.ok(focused.outlineWidth > 0, context + ': outline width')
+      await page.keyboard.press('Space')
+      assertChecked(await checkboxState(control), variant, true, context + ' keyboard checked')
+      assert.deepEqual(await page.evaluate(() => window.changes), ['yes'], context + ': one native change')
+      await page.locator('.palm-ui-checkbox__label').click()
+      assertChecked(await checkboxState(control), variant, false, context + ' label unchecked')
+      assert.deepEqual(await page.evaluate(() => window.changes), ['yes', 'yes'], context + ': one label change')
+      await page.locator('.palm-ui-checkbox__label').click()
+      assertChecked(await checkboxState(control), variant, true, context + ' label checked')
+      assert.equal(await page.evaluate(() => new FormData(document.querySelector('#form')).get('choice')), 'yes')
+      await page.locator('#form').evaluate(form => form.reset())
+      assertChecked(await checkboxState(control), variant, false, context + ' reset')
+      await control.evaluate(el => el.disabled = true)
+      await clickDisabledLabel(page, page.locator('.palm-ui-checkbox__label'))
+      assertChecked(await checkboxState(control), variant, false, context + ' disabled')
+      assert.deepEqual(await page.evaluate(() => window.changes), ['yes', 'yes', 'yes'], context + ': reset and disabled do not activate')
+      await page.locator('#before').focus()
+      await page.keyboard.press('Tab')
+      assert.equal(await page.locator('#after').evaluate(el => el === document.activeElement), true, context + ': disabled control skipped')
+    }
+  })
+}
+
+test('native mixed checkbox indicator reflects the renderer-provided indeterminate state', async t => {
+  const browser = await launchBrowser()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  for (const theme of themes) for (const variant of ['outline', 'bounce']) {
+    await open(page, theme, checkbox(variant, { mixed: true }))
+    const control = page.getByRole('checkbox', { name: 'Include option' })
+    assert.equal((await checkboxState(control)).opacity, 0, theme + '/' + variant + ': no false mixed mark')
+    await control.evaluate(el => { el.indeterminate = true })
+    const state = await checkboxState(control)
+    assert.equal(state.mixed, true)
+    assert.equal(state.opacity, 1, theme + '/' + variant + ': visible mixed mark')
+    if (variant === 'bounce') assert.equal(Number(state.cover), 0, 'cover must not obscure mixed mark')
+    assert.equal(state.motion, 0)
+    await control.evaluate(el => { el.indeterminate = false })
+    assert.equal((await checkboxState(control)).opacity, 0, theme + '/' + variant + ': mixed mark clears')
+  }
+})
+
+async function radioState(control) {
+  return control.evaluate(el => {
+    const indicator = el.nextElementSibling
+    const s = getComputedStyle(indicator)
+    return { checked: el.checked, focus: el.matches(':focus-visible'), outline: s.outlineStyle, outlineWidth: parseFloat(s.outlineWidth), dot: Number(getComputedStyle(indicator.firstElementChild).opacity), dotWidth: parseFloat(getComputedStyle(indicator.firstElementChild).width) }
+  })
+}
+
+test('native radio indicator follows keyboard group selection, label and form reset', async t => {
+  const browser = await launchBrowser()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  for (const theme of themes) {
+    await open(page, theme, radio('email', true) + radio('push') + radio('disabled', false, true))
+    const email = page.getByRole('radio', { name: 'email' }), push = page.getByRole('radio', { name: 'push' }), disabled = page.getByRole('radio', { name: 'disabled' })
+    const assertSelection = async selected => {
+      for (const [name, control] of [['email', email], ['push', push], ['disabled', disabled]]) {
+        const state = await radioState(control)
+        assert.equal(state.checked, name === selected, theme + '/' + name + ': native selection')
+        assert.equal(state.dot, name === selected ? 1 : 0, theme + '/' + name + ': rendered indicator')
+        assert.ok(state.dotWidth > 0, theme + '/' + name + ': nonzero indicator')
+      }
+      assert.equal(await page.evaluate(() => new FormData(document.querySelector('#form')).get('channel')), selected)
+    }
+    await assertSelection('email')
+    await page.locator('#before').focus()
+    await page.keyboard.press('Tab')
+    const focus = await radioState(email)
+    assert.equal(focus.focus, true)
+    assert.equal(focus.outline, 'solid')
+    assert.ok(focus.outlineWidth > 0)
+    await page.keyboard.press('ArrowRight')
+    await assertSelection('push')
+    assert.equal((await radioState(push)).focus, true)
+    assert.equal((await radioState(push)).outline, 'solid')
+    await clickDisabledLabel(page, page.locator('label').filter({ has: disabled }).locator('.palm-ui-radio__label'))
+    await assertSelection('push')
+    await page.locator('label').filter({ has: email }).locator('.palm-ui-radio__label').click()
+    await assertSelection('email')
+    await page.locator('label').filter({ has: push }).locator('.palm-ui-radio__label').click()
+    await assertSelection('push')
+    await page.locator('#form').evaluate(form => form.reset())
+    await assertSelection('email')
+    assert.deepEqual(await page.evaluate(() => window.changes), ['push', 'email', 'push'], theme + ': native changes only')
+  }
+})
