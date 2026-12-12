@@ -40,14 +40,6 @@ jobs:
       - run: npm test
         env:
           PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
-      - run: npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
-        if: matrix.node == '22'
-      - run: npx playwright install --with-deps chromium
-        if: matrix.node == '22'
-      - run: npm run test:browser
-        if: matrix.node == '22'
-        env:
-          PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
       - name: Verify packaged CSS
         run: |
           npm pack --pack-destination "$RUNNER_TEMP"
@@ -57,3 +49,32 @@ jobs:
           npm init -y >/dev/null
           npm install --offline --ignore-scripts "$RUNNER_TEMP/palmui-tokens-0.1.0.tgz" "$RUNNER_TEMP/palmui-styles-0.1.0.tgz"
           node --input-type=module -e "import { accessSync } from 'node:fs'; accessSync(new URL(import.meta.resolve('@palmui/styles/index.css'))); accessSync(new URL(import.meta.resolve('@palmui/styles/button.css')));"
+  browser-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: palmui/tokens
+          ref: ${{ github.ref == 'refs/heads/test-audit' && '865787d4d23585c1d89607b1fb5b64aa761fe7d1' || '1cf81476c9bd078bc2ac2c74eced886d48d061e4' }}
+          path: .dependencies/tokens
+          persist-credentials: false
+      - name: Record actual Tokens dependency revision
+        run: git -C .dependencies/tokens rev-parse HEAD
+      - run: node .dependencies/tokens/scripts/build-tokens.mjs
+      - run: npm run build
+      - run: npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+      - run: npx playwright --version
+      - run: npx playwright install --with-deps "${{ matrix.engine }}"
+      - run: npm run test:browser
+        env:
+          PALM_BROWSER: ${{ matrix.engine }}
+          PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css

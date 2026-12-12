@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { chromium } from 'playwright'
+import { launchBrowser } from './browser-engine.mjs'
 
 const require = createRequire(import.meta.url)
 const tokens = readFileSync(process.env.PALM_TOKENS_CSS || require.resolve('@palmui/tokens/palm.css'), 'utf8')
@@ -42,7 +42,7 @@ function assertThumb(state, checked, direction, context) {
 }
 
 test('native switch follows its own effective direction, including nested direction overrides', async t => {
-  const browser = await chromium.launch()
+  const browser = await launchBrowser()
   t.after(() => browser.close())
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   await page.setContent('<!doctype html><meta charset="utf-8"><style>' + tokens + '\n' + styles + '</style>' + markup)

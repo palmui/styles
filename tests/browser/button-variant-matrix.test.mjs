@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { chromium } from 'playwright'
+import { launchBrowser } from './browser-engine.mjs'
 import { themes, shared, effects, appearances, sizes, isUnderline } from './button-cases.mjs'
 
 const require = createRequire(import.meta.url)
@@ -24,7 +24,7 @@ test('every supported Button and IconButton effect preserves variant identity an
   assert.deepEqual(appearances,['primary','secondary','outline','ghost','danger','white','accent','green','yellow','red','blue'])
   assert.equal(combinations.length,406)
   assert.equal(new Set(combinations.map(({appearance,effect,icon})=>[appearance,effect,icon].join('|'))).size,406)
-  const browser=await chromium.launch()
+  const browser=await launchBrowser()
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:1280,height:850},reducedMotion:'reduce'})
   await page.setContent('<!doctype html><meta charset="utf-8"><style>'+tokens+'\n'+styles+'\nhtml,body{margin:0;}body{min-height:100vh;}.test-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px;padding:24px;align-items:center;justify-items:center;}</style><main class="palm-ui test-grid" id="grid"></main>')

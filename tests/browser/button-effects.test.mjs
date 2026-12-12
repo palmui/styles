@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { chromium } from 'playwright'
+import { engine, launchBrowser } from './browser-engine.mjs'
 
 const require = createRequire(import.meta.url)
 const tokens = readFileSync(process.env.PALM_TOKENS_CSS || require.resolve('@palmui/tokens/palm.css'), 'utf8')
@@ -106,7 +106,7 @@ function assertProgress(effect,state,value,context){
 }
 
 test('every Button and IconButton effect: hover frames, release, re-entry and disable interruption in dark/light themes', {timeout:180000}, async t=>{
-  const browser=await chromium.launch()
+  const browser=await launchBrowser()
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:720,height:420},reducedMotion:'no-preference'})
   await open(page)
@@ -168,7 +168,7 @@ test('every Button and IconButton effect: hover frames, release, re-entry and di
 })
 
 test('all eight token themes: every effect, tone/variant and size coverage with reduced motion', {timeout:180000}, async t=>{
-  const browser=await chromium.launch()
+  const browser=await launchBrowser()
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:720,height:420},reducedMotion:'reduce'})
   await open(page)
@@ -196,7 +196,7 @@ test('all eight token themes: every effect, tone/variant and size coverage with 
 })
 
 test('moving effects retain the original hit area on every edge', {timeout:90000}, async t=>{
-  const browser=await chromium.launch()
+  const browser=await launchBrowser()
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:720,height:420},reducedMotion:'no-preference'})
   await open(page)
@@ -219,51 +219,69 @@ test('moving effects retain the original hit area on every edge', {timeout:90000
 })
 
 test('touch, forced colors and loading retain native accessibility without sticky hover', {timeout:90000}, async t=>{
-  const browser=await chromium.launch()
+  const browser=await launchBrowser()
   t.after(()=>browser.close())
-  const touch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
-  await open(touch)
-  assert.equal(await touch.evaluate(()=>matchMedia('(hover: hover)').matches),false)
-  for(const entry of cases){
-    await configure(touch,{...entry,theme:'paper'})
-    const button=touch.locator('#control'),r=await button.boundingBox()
-    const before=await touch.evaluate(()=>window.activations)
-    await touch.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
-    assert.equal(await touch.evaluate(()=>window.activations),before+1,entry.effect+' touch activation')
-    // Touch focus is not keyboard focus. Explicit blur also verifies that no
-    // emulated :hover remains active on a non-hover device.
-    await button.evaluate(el=>el.blur())
-    assertProgress(entry.effect,await snapshot(touch),0,entry.effect+' no sticky hover')
-    await button.evaluate(el=>el.disabled=true)
-    await touch.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
-    assert.equal(await touch.evaluate(()=>window.activations),before+1,entry.effect+' disabled touch')
-  }
-  const page=await browser.newPage({viewport:{width:720,height:420},forcedColors:'active',reducedMotion:'reduce'})
-  await open(page)
-  for(const effect of effects){
-    await configure(page,{effect,icon:false})
-    await page.locator('#outside').focus();await page.keyboard.press('Tab')
-    const state=await snapshot(page)
-    assert.equal(state.keyboardFocus,true,effect+' forced-color keyboard modality')
-    assert.equal(state.focus,true,effect+' forced-color focus')
-    assert.equal(state.animations.length,0,effect+' forced-color reduced motion')
-  }
-  await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'})
-  await configure(page,{effect:'scale-fill',icon:false})
-  await page.locator('#control').evaluate(el=>{
-    el.disabled=true;el.setAttribute('aria-busy','true')
-    const loader=document.createElement('span');loader.className='palm-ui-button__loader';el.append(loader)
+  await t.test('emulated touch activation and disabled state',async sub=>{
+    const touch=await browser.newPage({viewport:{width:390,height:844},...(engine==='firefox'?{}:{isMobile:true}),hasTouch:true,reducedMotion:'reduce'})
+    await open(touch)
+    const noHover=await touch.evaluate(()=>!matchMedia('(hover: hover)').matches)
+    if(engine==='chromium')assert.equal(noHover,true,'Chromium must emulate non-hover touch')
+    if(!noHover){
+      sub.skip(engine+' does not expose a non-hover touch context in this runner')
+      return
+    }
+    for(const entry of cases){
+      await configure(touch,{...entry,theme:'paper'})
+      const button=touch.locator('#control'),r=await button.boundingBox()
+      const before=await touch.evaluate(()=>window.activations)
+      await touch.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
+      assert.equal(await touch.evaluate(()=>window.activations),before+1,entry.effect+' touch activation')
+      // Touch focus is not keyboard focus. Explicit blur also verifies that no
+      // emulated :hover remains active on a non-hover device.
+      await button.evaluate(el=>el.blur())
+      assertProgress(entry.effect,await snapshot(touch),0,entry.effect+' no sticky hover')
+      await button.evaluate(el=>el.disabled=true)
+      await touch.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
+      assert.equal(await touch.evaluate(()=>window.activations),before+1,entry.effect+' disabled touch')
+    }
   })
-  const loader=page.locator('#control .palm-ui-button__loader')
-  assert.equal(await loader.evaluate(el=>getComputedStyle(el).animationName),'palm-ui-spin')
-  assert.equal(await loader.evaluate(el=>el.getAnimations().some(animation=>animation instanceof CSSAnimation&&animation.animationName==='palm-ui-spin'&&animation.effect.getComputedTiming().endTime===Infinity)),true)
-  await page.emulateMedia({reducedMotion:'reduce'})
-  assert.equal(await loader.evaluate(el=>getComputedStyle(el).animationName),'none')
-  assert.equal(await loader.evaluate(el=>el.getAnimations().length),0)
+  await t.test('forced-colors keyboard focus and reduced motion',async sub=>{
+    const page=await browser.newPage({viewport:{width:720,height:420},forcedColors:'active',reducedMotion:'reduce'})
+    await open(page)
+    const forcedActive=await page.evaluate(()=>matchMedia('(forced-colors: active)').matches)
+    if(engine==='chromium')assert.equal(forcedActive,true,'Chromium must emulate forced colors')
+    if(!forcedActive){
+      sub.skip(engine+' does not expose forced-colors emulation in this runner')
+      return
+    }
+    for(const effect of effects){
+      await configure(page,{effect,icon:false})
+      await page.locator('#outside').focus();await page.keyboard.press('Tab')
+      const state=await snapshot(page)
+      assert.equal(state.keyboardFocus,true,effect+' forced-color keyboard modality')
+      assert.equal(state.focus,true,effect+' forced-color focus')
+      assert.equal(state.animations.length,0,effect+' forced-color reduced motion')
+    }
+  })
+  await t.test('disabled busy loader retains animation unless reduced motion',async()=>{
+    const page=await browser.newPage({viewport:{width:720,height:420},reducedMotion:'no-preference'})
+    await open(page)
+    await configure(page,{effect:'scale-fill',icon:false})
+    await page.locator('#control').evaluate(el=>{
+      el.disabled=true;el.setAttribute('aria-busy','true')
+      const loader=document.createElement('span');loader.className='palm-ui-button__loader';el.append(loader)
+    })
+    const loader=page.locator('#control .palm-ui-button__loader')
+    assert.equal(await loader.evaluate(el=>getComputedStyle(el).animationName),'palm-ui-spin')
+    assert.equal(await loader.evaluate(el=>el.getAnimations().some(animation=>animation instanceof CSSAnimation&&animation.animationName==='palm-ui-spin'&&animation.effect.getComputedTiming().endTime===Infinity)),true)
+    await page.emulateMedia({reducedMotion:'reduce'})
+    assert.equal(await loader.evaluate(el=>getComputedStyle(el).animationName),'none')
+    assert.equal(await loader.evaluate(el=>el.getAnimations().length),0)
+  })
 })
 
 test('shared base styles are opt-in and do not reset caller-owned native elements',{timeout:30000},async t=>{
-  const browser=await chromium.launch()
+  const browser=await launchBrowser()
   t.after(()=>browser.close())
   const page=await browser.newPage()
   await page.setContent('<!doctype html><meta charset="utf-8"><style>'+tokens+'</style><style id="palm-styles"></style><section id="outside"><h2>Outside</h2><p>Text</p><button>Button</button><input value="Input"><div>Box</div></section><section id="inside" class="palm-ui"><h2>Inside</h2><p>Text</p><button>Button</button><input value="Input"><div>Box</div></section>')
