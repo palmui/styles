@@ -87,7 +87,7 @@
 }
 
 .palm-ui-field { display: grid; gap: var(--palm-space-2); min-width: 0; color: var(--palm-color-text-primary); font-family: var(--palm-font-family-sans); }
-.palm-ui-field__label { font-size: var(--palm-font-size-sm); font-weight: var(--palm-font-weight-medium); color: var(--palm-color-text-secondary); }
+.palm-ui-field__label { min-inline-size: 0; overflow-wrap: anywhere; font-size: var(--palm-font-size-sm); font-weight: var(--palm-font-weight-medium); color: var(--palm-color-text-secondary); }
 .palm-ui-field__hint { color: var(--palm-color-text-muted); font-size: var(--palm-font-size-xs); line-height: var(--palm-font-leading-body); }
 .palm-ui-field__error { color: var(--palm-color-feedback-danger); font-size: var(--palm-font-size-xs); }
 .palm-ui-field__required { color: var(--palm-color-feedback-danger); padding-inline-start: 2px; }
