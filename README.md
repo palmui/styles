@@ -40,6 +40,8 @@ Use `palm-ui-button` with `--primary`, `--secondary`, `--outline`, `--ghost`, `-
 
 Opt into hover motion with `data-effect`: none, `fill-up`, `fill-down`, `fill-left`, `fill-right`, `fill-center-x`, `fill-center-y`, `scale-fill`, `radial-fill`, `inset-to-outline`, `soft-shadow-lift`, `hard-shadow-lift`, `shadow-press`, `shadow-slide`, `glow`, `border-wipe-right`, `ring-pulse`, `shadow-pulse`, `underline-from-left`, `underline-from-right`, and `underline-from-center`. Underline effects are for text buttons without a tone; underline and radial-fill effects are excluded from IconButton's supported API. Filled variants retain their semantic foreground and background; transparent variants retain their border and transparency at rest. Disabled and aria-disabled controls stop decorative hover transitions. Use native `disabled` where possible; an application using `aria-disabled` must prevent activation itself.
 
+Breadcrumb disclosure menus stay within the breadcrumb trail’s inline boundaries. Where scoped CSS anchors are supported, they align with the summary when space permits; otherwise they open below the summary at the trail’s inline start. Consumers retain native details activation and own Escape/focus-return behavior.
+
 Native selection styles do not implement a custom combobox. Dynamic progress values and loading state are supplied by the renderer. Theme, density and radius are controlled by the token package.
 
 [Interactive examples](https://palmui.github.io/) · [Button guide](https://github.com/palmui/palmui.github.io/blob/main/docs/components/button.md)

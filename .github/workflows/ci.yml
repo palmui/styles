@@ -24,10 +24,15 @@ jobs:
         env:
           PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
       - run: npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:browser
         env:
           PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
+      - name: Verify Breadcrumb disclosure geometry and keyboard flow in WebKit
+        run: node --test tests/browser/breadcrumb-disclosure.test.mjs
+        env:
+          PALM_TOKENS_CSS: ${{ github.workspace }}/.dependencies/tokens/dist/palm.css
+          PALM_TEST_BROWSER: webkit
       - name: Verify packaged CSS
         run: |
           npm pack --pack-destination "$RUNNER_TEMP"

@@ -1,4 +1,4 @@
-.palm-ui-breadcrumb { min-inline-size: 0; direction: ltr; }
+.palm-ui-breadcrumb { position: relative; min-inline-size: 0; direction: ltr; }
 .palm-ui-breadcrumb-list { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--palm-breadcrumb-gap); row-gap: var(--palm-breadcrumb-row-gap); list-style: none; margin: 0; padding: 0; color: var(--palm-breadcrumb-foreground); font-size: var(--palm-breadcrumb-font-size); overflow-wrap: anywhere; }
 .palm-ui-breadcrumb-item { display: inline-flex; align-items: center; gap: var(--palm-breadcrumb-gap); min-inline-size: 0; max-inline-size: 100%; }
 .palm-ui-breadcrumb-link { display: inline-flex; align-items: center; min-block-size: var(--palm-space-6); min-inline-size: 0; color: var(--palm-breadcrumb-foreground); text-decoration: none; overflow-wrap: anywhere; transition: color var(--palm-motion-duration-fast) var(--palm-motion-easing-standard); }
@@ -12,6 +12,25 @@
 .palm-ui-breadcrumb-disclosure > summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; }
 .palm-ui-breadcrumb-disclosure > summary::-webkit-details-marker { display: none; }
 .palm-ui-breadcrumb-disclosure > ul { position: absolute; z-index: var(--palm-layer-dropdown); inset-block-start: 100%; inset-inline-start: 0; display: grid; gap: var(--palm-space-1); min-width: 180px; max-width: min(280px, calc(100vw - 32px)); padding: var(--palm-space-1); margin: var(--palm-space-1) 0 0; list-style: none; background: var(--palm-breadcrumb-menu-background); border: 1px solid var(--palm-breadcrumb-menu-border); border-radius: var(--palm-radius-md); }
+/* Use the whole trail as a safe containing block. The ordinary CSS
+   fallback starts at its inline edge, beside the summary's next line. */
+.palm-ui-breadcrumb .palm-ui-breadcrumb-disclosure { position: static; }
+.palm-ui-breadcrumb .palm-ui-breadcrumb-disclosure > ul {
+  inset-block-start: auto; inset-inline-start: 0;
+  inline-size: auto; min-inline-size: min(180px, 100%); max-inline-size: min(280px, 100%);
+}
+/* Scoped anchors retain trigger alignment where there is room. Clamp the
+   start to leave room for the minimum panel width; auto width then uses
+   the available space (and the inherited overflow-wrap) for longer links. */
+@supports (anchor-scope: --palm-breadcrumb-summary) and (inset-inline-start: anchor(start)) {
+  .palm-ui-breadcrumb .palm-ui-breadcrumb-disclosure { anchor-scope: --palm-breadcrumb-summary; }
+  .palm-ui-breadcrumb .palm-ui-breadcrumb-disclosure > summary { anchor-name: --palm-breadcrumb-summary; }
+  .palm-ui-breadcrumb .palm-ui-breadcrumb-disclosure > ul {
+    position-anchor: --palm-breadcrumb-summary;
+    inset-block-start: anchor(end);
+    inset-inline-start: clamp(0px, anchor(start), max(0px, 100% - 180px));
+  }
+}
 .palm-ui-breadcrumb-disclosure > ul a { display: block; padding: var(--palm-space-2) var(--palm-space-3); border-radius: var(--palm-radius-sm); }
 .palm-ui-breadcrumb-disclosure > ul a:hover { background: var(--palm-breadcrumb-menu-hover); }
 @media (prefers-reduced-motion: reduce) { .palm-ui-breadcrumb-link { transition: none; } }
