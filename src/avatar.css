@@ -11,7 +11,9 @@
 .palm-ui-avatar[data-shape="rounded"] { border-radius: var(--palm-avatar-radius-rounded); }
 .palm-ui-avatar[data-tone] { background: var(--palm-tone-soft); color: var(--palm-tone-text); }
 .palm-ui-avatar__fallback {
-  inline-size: 100%; min-inline-size: 0; box-sizing: border-box; text-align: center;
+  /* Keep the whole line box available for descenders when inline groups share a baseline. */
+  inline-size: 100%; block-size: 100%; min-inline-size: 0; box-sizing: border-box;
+  text-align: center; align-content: center;
   line-height: var(--palm-font-leading-heading);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }

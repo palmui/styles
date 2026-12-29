@@ -19,7 +19,7 @@ async function fixture(t, html) {
   return page
 }
 
-function avatars(size) {
+function avatars(size, mixed) {
   const avatar = text => '<span class="palm-ui-avatar palm-ui-avatar--' + size +
     '"><span class="palm-ui-avatar__fallback">' + text + '</span></span>'
   const row = layout => '<ul class="palm-ui-avatar-group" data-layout="' + layout + '" data-size="' + size + '">' +
@@ -29,11 +29,19 @@ function avatars(size) {
   const last = '<ul class="palm-ui-avatar-group" data-layout="stack" data-size="' + size + '">' +
     '<li class="palm-ui-avatar-group__item">' + avatar('AB') + '</li>' +
     '<li class="palm-ui-avatar-group__item">' + avatar('WW') + '</li></ul>'
-  return '<div>' + avatar('WW') + row('row') + row('stack') + last + '</div>'
+  const group = avatar('WW') + row('row') + row('stack')
+  return mixed ? group : '<div>' + group + last + '</div>'
 }
 
-test('avatar initials fit entirely before the next stack item and paint without truncation', async t => {
-  const page = await fixture(t, ['sm', 'md', 'lg', 'xl'].map(avatars).join(''))
+for (const layout of ['separate rows', 'mixed sizes']) {
+  test('avatar initials fit before the next stack item without truncation in ' + layout, async t => {
+    const sizes = layout === 'mixed sizes' ? ['sm', 'md'] : ['sm', 'md', 'lg', 'xl']
+    const page = await fixture(t, sizes.map(size => avatars(size, layout === 'mixed sizes')).join(''))
+    await checkInitials(page)
+  })
+}
+
+async function checkInitials(page) {
   for (const dir of ['ltr', 'rtl']) {
     await page.evaluate(dir => { document.documentElement.dir = dir }, dir)
     const failures = await page.locator('.palm-ui-avatar__fallback').evaluateAll(elements => elements.flatMap(el => {
@@ -57,7 +65,7 @@ test('avatar initials fit entirely before the next stack item and paint without 
     await reference.evaluate(el => el.remove())
     assert.equal(original.pixels.filter((pixel, i) => pixel.some((c, j) => c !== unclipped.pixels[i][j])).length, 0)
   }
-})
+}
 
 test('localized profile actions and metadata stay inside a constrained card', async t => {
   const page = await fixture(t, `
