@@ -13,7 +13,8 @@
 .palm-ui-button:focus-visible, .palm-ui-icon-button:focus-visible {
   outline: 2px solid var(--palm-color-focus); outline-offset: 3px;
 }
-.palm-ui-button:disabled, .palm-ui-button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; transition: none; }
+.palm-ui-button:disabled, .palm-ui-button[aria-disabled="true"] { cursor: not-allowed; transition: none; }
+.palm-ui-button:disabled:not([aria-busy="true"]) { opacity: .55; }
 .palm-ui-button--primary { color: var(--palm-button-primary-foreground); background: var(--palm-button-primary-background); }
 .palm-ui-button--secondary { color: var(--palm-button-secondary-foreground); background: var(--palm-button-secondary-background); border-color: var(--palm-button-secondary-border); }
 .palm-ui-button--outline { background: transparent; border-color: var(--palm-button-outline-border); color: var(--palm-color-text-primary); }
@@ -21,6 +22,24 @@
 .palm-ui-button--text { color: var(--palm-color-accent-text); background: transparent; }
 .palm-ui-button--danger { background: var(--palm-button-danger-background); color: var(--palm-button-danger-foreground); }
 .palm-ui-button--tone { color: var(--palm-tone-on); background: var(--palm-tone-fill); }
+/* Focusable unavailable buttons keep a full-strength outline. */
+.palm-ui-button[aria-disabled="true"]:not(:disabled, [aria-busy="true"]) > .palm-ui-button__content { opacity: .55; }
+.palm-ui-button--primary[aria-disabled="true"]:not(:disabled, [aria-busy="true"]) {
+  background-color: color-mix(in srgb, var(--palm-button-primary-background) 55%, transparent);
+}
+.palm-ui-button--secondary[aria-disabled="true"]:not(:disabled, [aria-busy="true"]) {
+  background-color: color-mix(in srgb, var(--palm-button-secondary-background) 55%, transparent);
+  border-color: color-mix(in srgb, var(--palm-button-secondary-border) 55%, transparent);
+}
+.palm-ui-button--outline[aria-disabled="true"]:not(:disabled, [aria-busy="true"]) {
+  border-color: color-mix(in srgb, var(--palm-button-outline-border) 55%, transparent);
+}
+.palm-ui-button--danger[aria-disabled="true"]:not(:disabled, [aria-busy="true"]) {
+  background-color: color-mix(in srgb, var(--palm-button-danger-background) 55%, transparent);
+}
+.palm-ui-button--tone[aria-disabled="true"]:not(:disabled, [aria-busy="true"]) {
+  background-color: color-mix(in srgb, var(--palm-tone-fill) 55%, transparent);
+}
 @media (hover: hover) {
   .palm-ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { background: var(--palm-button-primary-hover); }
   .palm-ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { background: var(--palm-button-secondary-hover); }

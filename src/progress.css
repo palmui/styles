@@ -66,12 +66,21 @@
 }
 @media (forced-colors: active) {
   .palm-ui-progress__track, .palm-ui-progress__segment { outline: 1px solid CanvasText; }
-  .palm-ui-progress, .palm-ui-spinner { --palm-ui-feedback-ink: Highlight; }
+  .palm-ui-progress, .palm-ui-spinner,
+  :is(.palm-ui-progress, .palm-ui-spinner)[data-tone] { --palm-ui-feedback-ink: Highlight; }
   .palm-ui-progress__fill, .palm-ui-progress__segment[data-filled], .palm-ui-spinner__part {
     background: Highlight;
     forced-color-adjust: none;
   }
-  .palm-ui-progress__ring-track, .palm-ui-spinner__track { stroke: CanvasText; forced-color-adjust: none; }
-  .palm-ui-progress__ring-fill, .palm-ui-spinner__arc { stroke: Highlight; forced-color-adjust: none; }
+  .palm-ui-progress__buffer {
+    background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 4px);
+    forced-color-adjust: none;
+    opacity: 1;
+  }
+  /* Highlight can be translucent. Keep the buffer pattern out of the completed region. */
+  .palm-ui-progress__buffer + .palm-ui-progress__fill { background: linear-gradient(Highlight, Highlight) Canvas; }
+  .palm-ui-progress__ring-track, .palm-ui-spinner__track { stroke: CanvasText; stroke-opacity: .5; forced-color-adjust: none; }
+  .palm-ui-progress__ring-fill, .palm-ui-spinner[data-variant="ring"] .palm-ui-spinner__arc { stroke: CanvasText; forced-color-adjust: none; }
+  .palm-ui-spinner__arc { stroke: Highlight; forced-color-adjust: none; }
   .palm-ui-spinner[data-variant="orbit"] .palm-ui-spinner__part { background: transparent; border-color: CanvasText; }
 }
