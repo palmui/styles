@@ -2,8 +2,10 @@
   box-sizing: border-box;
   inline-size: 18.75rem;
   max-inline-size: 100%;
-  padding: var(--palm-space-4);
+  padding: min(var(--palm-space-4), 6%);
+  container: palm-ui-profile-card / inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--palm-space-4);
   font-family: var(--palm-font-family-sans);
   overflow-wrap: anywhere;
@@ -56,6 +58,17 @@
   flex: 1;
   min-inline-size: 0;
   white-space: normal;
+}
+
+@container palm-ui-profile-card (inline-size < 12rem) {
+  .palm-ui-profile-card__actions { flex-direction: column; }
+  .palm-ui-profile-card__contact.palm-ui-button {
+    flex: none;
+    inline-size: 100%;
+    padding: var(--palm-space-1);
+  }
+  .palm-ui-profile-card__contact .palm-ui-button__content { flex-wrap: wrap; }
+  .palm-ui-profile-card__actions .palm-ui-button--icon { align-self: flex-end; }
 }
 
 @media (prefers-reduced-motion: reduce) {

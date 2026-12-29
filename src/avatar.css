@@ -11,7 +11,8 @@
 .palm-ui-avatar[data-shape="rounded"] { border-radius: var(--palm-avatar-radius-rounded); }
 .palm-ui-avatar[data-tone] { background: var(--palm-tone-soft); color: var(--palm-tone-text); }
 .palm-ui-avatar__fallback {
-  max-inline-size: 100%; padding-inline: var(--palm-space-1); box-sizing: border-box;
+  inline-size: 100%; min-inline-size: 0; box-sizing: border-box; text-align: center;
+  line-height: var(--palm-font-leading-heading);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .palm-ui-avatar__icon { display: block; inline-size: 1.3em; block-size: 1.3em; margin-inline: auto; }
@@ -30,14 +31,20 @@
   --palm-ui-avatar-group-overlap: min(var(--palm-avatar-group-overlap), calc(var(--palm-ui-avatar-group-size) * .4));
   isolation: isolate; column-gap: 0; padding-inline-start: var(--palm-ui-avatar-group-overlap);
 }
+/* Leave room for two wide initials between the ring and the next item. */
+.palm-ui-avatar-group[data-layout="stack"]:has(.palm-ui-avatar__fallback) {
+  --palm-ui-avatar-group-overlap: min(var(--palm-avatar-group-overlap), max(var(--palm-space-1), calc(var(--palm-ui-avatar-group-size) / 2 - var(--palm-space-3))));
+}
 .palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item {
   position: relative; margin-inline-start: calc(-1 * var(--palm-ui-avatar-group-overlap));
 }
 .palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item > .palm-ui-avatar {
   border: var(--palm-control-indicator-width) solid var(--palm-avatar-group-ring);
 }
+.palm-ui-avatar-group[data-layout="stack"] .palm-ui-avatar__fallback {
+  font-size: min(1em, calc((var(--palm-ui-avatar-group-size) - var(--palm-ui-avatar-group-overlap) - var(--palm-control-indicator-width)) * .45));
+}
 .palm-ui-avatar-group[data-layout="stack"] > .palm-ui-avatar-group__item:not(:last-child) .palm-ui-avatar__fallback {
-  inline-size: 100%; text-align: center;
   padding-inline: 0 max(0px, calc(var(--palm-ui-avatar-group-overlap) - var(--palm-control-indicator-width)));
 }
 @media (hover: hover) {
